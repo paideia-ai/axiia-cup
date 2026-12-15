@@ -1,0 +1,287 @@
+.language-area {
+  position: fixed;
+  z-index: 21;
+  pointer-events: none;
+  inset: calc(60px + env(safe-area-inset-top,0px))
+    calc(18px + env(safe-area-inset-right,0px))
+    calc(18px + env(safe-area-inset-bottom,0px))
+    calc(18px + env(safe-area-inset-left,0px));
+}
+@media (width < 48rem) {
+  .language-area {
+    left: calc(10px + env(safe-area-inset-left,0px));
+    right: calc(10px + env(safe-area-inset-right,0px));
+    bottom: calc(12px + env(safe-area-inset-bottom,0px));
+  }
+  #root:has(.shell-mobile-nav) .language-area {
+    bottom: calc(88px + env(safe-area-inset-bottom,0px));
+  }
+}
+/* One isolated 50px row. The two keys and the grip never shrink.
+   Only the clipped credit takes the extra 94px in the English state. */
+.language-float {
+  --ms: calc(1ms * var(--pace,1));
+  --paper: #f5eee9;
+  --offset: 0px;
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  /* Anchor to the same fraction of the available space on resize. */
+  right: calc(var(--room) * 100%);
+  --span: 130px;
+  width: var(--span);
+  height: 50px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 25px;
+  color: var(--foreground);
+  font: 600 13px/1.2 var(--font-sans);
+  white-space: nowrap;
+  isolation: isolate;
+  contain: layout style;
+}
+.language-float[data-language=en] {
+  --span: 224px;
+  --offset: 48px;
+}
+.language-buttons {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 4px;
+  isolation: isolate;
+}
+.language-buttons::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44px;
+  border-radius: 24px;
+  background: var(--paper);
+  transform: translateX(var(--offset));
+  transition: transform var(--switch) var(--glide);
+  pointer-events: none;
+}
+.language-buttons button,
+.language-handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 36px;
+  border-radius: 20px;
+  padding: 0;
+}
+.language-buttons button {
+  position: relative;
+  width: 44px;
+  color: #eee;
+  mix-blend-mode: difference;
+}
+.language-handle {
+  width: 24px;
+  color: #9a9a9a;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.language-handle:hover {
+  color: white;
+}
+.language-handle:active {
+  cursor: grabbing;
+}
+.language-credit {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  overflow: hidden;
+  font: 500 11px/14px var(--font-sans);
+  text-align: center;
+  color: #c2c2c2;
+  visibility: hidden;
+}
+.language-credit strong {
+  color: #ededed;
+  font-weight: 600;
+}
+.language-float :focus-visible {
+  outline: 2px solid #ff9986;
+  outline-offset: 1px;
+  mix-blend-mode: normal;
+  color: white;
+}
+.language-buttons [aria-pressed=true]:focus-visible {
+  color: #171717;
+}
+/* Change the hit area once. Slide the rounded left half behind the keys,
+   keeping both halves at their natural size to avoid stretching the edges. */
+.language-float[data-variant='1'] {
+  --travel: calc(320 * var(--ms));
+  --switch: calc(225 * var(--ms));
+  --ease: cubic-bezier(.26,.72,.18,1);
+  --glide: cubic-bezier(.26,.62,.2,1);
+  --slide: transform var(--travel) var(--ease);
+  --shift: 94px;
+  justify-content: flex-end;
+  transform: translateX(calc(var(--room) * var(--span)));
+  transition: var(--slide),right var(--travel) var(--ease);
+}
+.language-float[data-variant='1'][data-language=en] {
+  --shift: 0px;
+}
+.language-float[data-variant='1']:has(.language-handle:active) {
+  transition: none;
+}
+.language-float[data-variant='1'][data-language=zh] {
+  --ease: cubic-bezier(.4,0,.22,1);
+  --travel: calc(285 * var(--ms));
+}
+.language-sleeve {
+  position: absolute;
+  inset-block: -1px;
+  right: -1px;
+  width: 224px;
+  pointer-events: none;
+  z-index: -1;
+  clip-path: inset(-32px 104px -32px -32px);
+}
+.language-sleeve::before,
+.language-float[data-variant='1']::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  background: #191919;
+  border: 1px solid #414141;
+  box-shadow: 0 4px 18px #0005, 0 1px 3px #0005;
+}
+.language-sleeve::before {
+  inset: 0 auto 0 0;
+  width: 130px;
+  border-right: 0;
+  border-radius: 25px 0 0 25px;
+  transform: translateX(var(--shift));
+  transition: var(--slide);
+  will-change: transform;
+}
+.language-float[data-variant='1']::after {
+  inset-block: -1px;
+  width: 104px;
+  right: -1px;
+  border-left: 0;
+  border-radius: 0 25px 25px 0;
+  clip-path: inset(-30px -30px -30px 0);
+}
+[data-variant='1'] .language-buttons::before {
+  will-change: transform;
+}
+[data-variant='1'] .language-credit {
+  position: absolute;
+  width: 94px;
+  right: 123px;
+  opacity: 0;
+  transform: translate3d(7px,0,0);
+  transition: opacity calc(55 * var(--ms)) ease-out,
+    transform calc(120 * var(--ms)) ease,
+    visibility 0s linear calc(70 * var(--ms));
+}
+[data-variant='1'] .language-credit[aria-hidden=false] {
+  visibility: visible;
+  opacity: 1;
+  transform: translate3d(0,0,0);
+  transition: opacity calc(145 * var(--ms)) ease calc(120 * var(--ms)),
+    transform calc(175 * var(--ms)) ease-out calc(105 * var(--ms));
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-float,
+  .language-float *,
+  .language-float::before,
+  .language-float::after,
+  .language-float *::before,
+  .language-float *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:lang(en) .shell-actions {
+  flex-shrink: 0;
+}
+html:lang(en) .shell-nav-link {
+  letter-spacing: 0;
+}
+html:lang(en) .app-main {
+  overflow-wrap: anywhere;
+}
+html:lang(en) .app-main :is(button, a) {
+  line-height: 1.35;
+}
+html:lang(en) .app-main .portrait-choice-anchor {
+  min-width: 0;
+  flex-shrink: 1;
+}
+html:lang(en) .app-main .portrait-choice-anchor > button {
+  min-height: 2rem;
+  height: auto;
+}
+html:lang(en) .app-main .whitespace-nowrap {
+  overflow-wrap: normal;
+}
+@media (max-width: 1023px) {
+  html:lang(en) .shell-nav-link {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}
+html:lang(en) .sortie-scenarios button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html:lang(en) .sortie-scenarios button span {
+  max-width: 100%;
+}
+html:lang(en) .sortie-stage {
+  display: flex;
+  flex-direction: column;
+}
+html:lang(en) .sortie-scene-copy {
+  padding-bottom: 24px;
+}
+html:lang(en) .sortie-scene-copy h2 {
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+html:lang(en) .sortie-records {
+  position: relative;
+  inset: auto;
+  margin: auto 36px 25px;
+}
+html:lang(en) .sortie-records em {
+  display: none;
+}
+@media (max-width: 639px) {
+  html:lang(en) .sortie-records {
+    margin: auto 20px 18px;
+    padding-top: 12px;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  html:lang(en) .sortie-records span {
+    min-height: 2.7em;
+    align-items: flex-start;
+    line-height: 1.3;
+    font-size: 11px;
+  }
+  html:lang(en) .sortie-records small {
+    font-size: 10px;
+  }
+  html:lang(en) .sortie-scene-copy h2 {
+    font-size: clamp(26px,8vw,34px);
+  }
+}
+html:lang(en) .sortie-records small {
+  white-space: normal;
+}
+html:lang(en) .app-main button:not([role=switch]) {
+  text-wrap: balance;
+}

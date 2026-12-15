@@ -1,3 +1,4 @@
+import { useTranslate } from './i18n/language'
 import type { ReactNode } from 'react'
 import { lazy, Suspense, useRef } from 'react'
 import {
@@ -46,10 +47,12 @@ import { TestModeRoot } from './testmode/index'
 const SortiePage = lazy(() => import('./features/sortie/ladder-page'))
 
 function Loading() {
+  const t = useTranslate()
+
   useScrollPending(true)
   return (
     <div className='flex min-h-dvh items-center justify-center bg-(--background) text-sm text-(--foreground-subtle)'>
-      正在恢复会话...
+      {t('正在恢复会话...')}
     </div>
   )
 }

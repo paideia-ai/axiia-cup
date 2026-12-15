@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { orderScenarios } from '../lib/scenario-order'
 import { sideDisplayName } from '../lib/side-display-name'
 import { PageLoading } from '../components/page-loading'
@@ -23,6 +24,8 @@ import { tm } from '../testmode/mark'
 import { roleDescriptionLines, scenarioModule } from '../scenarios'
 
 export function MyAgentsPage() {
+  const t = useTranslate()
+
   const location = useLocation()
   const catalog = usePageQuery(catalogQuery())
   const inventory = usePageQuery(inventoryQuery())
@@ -99,25 +102,27 @@ export function MyAgentsPage() {
             className='text-2xl font-black tracking-tight text-(--foreground)'
             {...tm('MA.page-title')}
           >
-            我的智能体
+            {t('我的智能体')}
           </h1>
           <p
             className='mt-1 text-sm text-(--foreground-subtle)'
             {...tm('MA.page-intro')}
           >
-            {focusedScenario != null && focusedRole != null
-              ? `只看《${focusedScenario.title}》的${focusedRole}${
-                scenarioModule(focusedScenario.id)?.factionCopy
-                  ? '阵营'
-                  : '智能体'
-              }。`
-              : '选择一个智能体，继续你的策略。'}
+            {t(
+              focusedScenario != null && focusedRole != null
+                ? `只看《${focusedScenario.title}》的${focusedRole}${
+                  scenarioModule(focusedScenario.id)?.factionCopy
+                    ? '阵营'
+                    : '智能体'
+                }。`
+                : '选择一个智能体，继续你的策略。',
+            )}
           </p>
         </div>
         {focusedScenario != null
           ? (
             <Button size='sm' variant='secondary' onClick={clearFocus}>
-              查看全部智能体
+              {t('查看全部智能体')}
             </Button>
           )
           : null}
@@ -125,7 +130,7 @@ export function MyAgentsPage() {
 
       {location.state?.archivedAgentName && (
         <p role='status' className='text-sm text-(--foreground-muted)'>
-          已归档{' '}
+          {t('已归档')}{' '}
           <span className='ph-no-capture'>
             {location.state.archivedAgentName}
           </span>。
@@ -133,7 +138,7 @@ export function MyAgentsPage() {
             className='underline underline-offset-4'
             to='/settings/archived-agents'
           >
-            查看已归档的智能体
+            {t('查看已归档的智能体')}
           </Link>
         </p>
       )}
@@ -143,9 +148,9 @@ export function MyAgentsPage() {
         : error
         ? (
           <div className='space-y-3' role='alert' {...tm('MA.error')}>
-            <p className='text-sm text-(--accent)'>{error}</p>
+            <p className='text-sm text-(--accent)'>{t(error)}</p>
             <Button size='sm' variant='secondary' onClick={reload}>
-              重新加载
+              {t('重新加载')}
             </Button>
           </div>
         )
@@ -158,10 +163,12 @@ export function MyAgentsPage() {
                   role='status'
                 >
                   <p className='text-sm text-(--foreground-subtle)'>
-                    智能体清单暂时不可用。你仍可打开场景，或新建某一侧智能体。
+                    {t(
+                      '智能体清单暂时不可用。你仍可打开场景，或新建某一侧智能体。',
+                    )}
                   </p>
                   <Button size='sm' variant='secondary' onClick={reload}>
-                    重试清单
+                    {t('重试清单')}
                   </Button>
                 </div>
               )
@@ -183,7 +190,7 @@ export function MyAgentsPage() {
                     className='text-sm text-(--foreground-subtle)'
                     {...tm('MA.no-scenarios')}
                   >
-                    暂无场景。
+                    {t('暂无场景。')}
                   </p>
                 )
                 : null}
@@ -205,6 +212,8 @@ function ScenarioGroup({
   inventoryAvailable: boolean
   onlySide: Side | null
 }) {
+  const t = useTranslate()
+
   const [expandedSides, setExpandedSides] = useState({ a: false, b: false })
   const module = scenarioModule(scenario.id)
   const sides = ([
@@ -232,7 +241,9 @@ function ScenarioGroup({
   const entryReady = inventory?.entryReady ?? false
   const missing = sideStatus
     .filter(({ done }) => !done)
-    .map(({ name, built }) => `${name}（${built ? '未标参赛版本' : '未创建'}）`)
+    .map(({ name, built }) =>
+      `${t(name)}${t('（')}${t(built ? '未标参赛版本' : '未创建')}${t('）')}`
+    )
   const focusedStatus = onlySide == null ? null : sideStatus[0] ?? null
   const statusReady = focusedStatus?.done ?? entryReady
 
@@ -254,18 +265,18 @@ function ScenarioGroup({
               className='text-(--foreground) hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-(--accent)'
               {...tm('MA.scenario-link')}
             >
-              {scenario.title}
+              {t(scenario.title)}
             </Link>
           </h2>
           <span
             className='text-right text-xs text-(--foreground-muted) md:text-left'
             {...tm('MA.scenario-subject')}
           >
-            {scenario.subject}
+            {t(scenario.subject)}
           </span>
           <div
             className='flex flex-wrap items-center gap-1.5'
-            aria-label={onlySide == null ? '两侧参赛状态' : '当前侧参赛状态'}
+            aria-label={t(onlySide == null ? '两侧参赛状态' : '当前侧参赛状态')}
             hidden={!inventoryAvailable}
           >
             {sideStatus.map(({ side, name, built, done }) => (
@@ -274,11 +285,9 @@ function ScenarioGroup({
                 className='rounded-md border border-(--border) px-2 py-0.5 text-[11px] leading-4 text-(--foreground-subtle)'
                 {...tm('MA.side-badge')}
               >
-                {name} {done
+                {t(name)} {done
                   ? <span className='text-(--success)'>✓</span>
-                  : built
-                  ? '未标参赛'
-                  : '未建'}
+                  : t(built ? '未标参赛' : '未建')}
               </span>
             ))}
           </div>
@@ -289,15 +298,17 @@ function ScenarioGroup({
             }`}
             {...tm('MA.entry-ready')}
           >
-            {focusedStatus != null
-              ? focusedStatus.done
-                ? '✓ 已设参赛版本'
-                : focusedStatus.built
-                ? '尚未标参赛版本'
-                : '尚未创建智能体'
-              : entryReady
-              ? '✓ 参赛资格已就绪'
-              : `参赛资格未就绪：还差 ${missing.join('、')}`}
+            {t(
+              focusedStatus != null
+                ? focusedStatus.done
+                  ? '✓ 已设参赛版本'
+                  : focusedStatus.built
+                  ? '尚未标参赛版本'
+                  : '尚未创建智能体'
+                : entryReady
+                ? '✓ 参赛资格已就绪'
+                : `参赛资格未就绪：还差 ${missing.join('、')}`,
+            )}
           </span>
         </div>
 
@@ -310,7 +321,7 @@ function ScenarioGroup({
             const roleDescription = roleDescriptionLines(
               module,
               side,
-              description,
+              t(description),
             )
             const agents = agentsOf(side).filter((agent) => !agent.isArchived)
             const groups = inventoryAvailable && agents.length > 0
@@ -354,14 +365,16 @@ function ScenarioGroup({
                           size='sm'
                         />
                       )}
-                      {module?.factionCopy
-                        ? `${module.factionCopy.stances[side]}阵营`
-                        : `${role}智能体`}
+                      {t(
+                        module?.factionCopy
+                          ? `${module.factionCopy.stances[side]}阵营`
+                          : `${role}智能体`,
+                      )}
                     </h3>
                     {description
                       ? (
                         <p className='mt-0.5 whitespace-pre-line text-xs leading-5 text-(--foreground-subtle)'>
-                          {roleDescription}
+                          {t(roleDescription)}
                         </p>
                       )
                       : null}
@@ -402,7 +415,7 @@ function ScenarioGroup({
                                 className='flex min-w-0 flex-1 items-center gap-2'
                               >
                                 <span className='min-w-0 flex-1 text-sm font-medium leading-6'>
-                                  {group.name}
+                                  {t(group.name)}
                                 </span>
                               </h4>
                             </div>
@@ -410,7 +423,7 @@ function ScenarioGroup({
                               {group.agents.length === 0
                                 ? (
                                   <p className='px-3 py-3 text-xs text-(--foreground-muted)'>
-                                    还没有这个角色的智能体
+                                    {t('还没有这个角色的智能体')}
                                   </p>
                                 )
                                 : group.agents.filter((agent) =>
@@ -439,11 +452,13 @@ function ScenarioGroup({
                     variant='ghost'
                     size='sm'
                     className='mt-1 min-h-11 w-full text-(--foreground-subtle)'
-                    aria-label={expanded
-                      ? '收起'
-                      : `展开全部 ${agents.length} 个（还有 ${
-                        agents.length - visibleAgents.length
-                      } 个）`}
+                    aria-label={t(
+                      expanded
+                        ? '收起'
+                        : `展开全部 ${agents.length} 个（还有 ${
+                          agents.length - visibleAgents.length
+                        } 个）`,
+                    )}
                     aria-expanded={expanded}
                     aria-controls={listID}
                     onClick={() =>
@@ -470,19 +485,20 @@ function ScenarioGroup({
                       {...tm('MA.empty-side')}
                     >
                       {!inventoryAvailable
-                        ? '清单不可用，当前状态未知'
+                        ? t('清单不可用，当前状态未知')
                         : agentsOf(side).length > 0
                         ? (
                           <>
-                            你的{role}智能体已全部归档。<Link
+                            {t('你的{0}智能体已全部归档。', t(role))}
+                            <Link
                               to='/settings/archived-agents'
                               className='underline underline-offset-4'
                             >
-                              查看归档
+                              {t('查看归档')}
                             </Link>
                           </>
                         )
-                        : <>还没有{role}智能体</>}
+                        : <>{t('还没有{0}智能体', t(role))}</>}
                     </p>
                   )
                   : null}
@@ -492,7 +508,7 @@ function ScenarioGroup({
         </div>
         {!inventoryAvailable && (
           <p className='sr-only' {...tm('MA.fallback-hint')}>
-            完成度与参赛资格将在清单恢复后显示
+            {t('完成度与参赛资格将在清单恢复后显示')}
           </p>
         )}
       </CardContent>
@@ -501,6 +517,8 @@ function ScenarioGroup({
 }
 
 function AgentRow({ agent, role }: { agent: MyAgentDTO; role?: string }) {
+  const t = useTranslate()
+
   const isEntry = agent.entryVersionID != null
   return (
     <Link
@@ -508,12 +526,14 @@ function AgentRow({ agent, role }: { agent: MyAgentDTO; role?: string }) {
       data-agent-id={agent.agentID}
       data-entry={isEntry ? 'true' : undefined}
       to={`/agents/${agent.agentID}`}
-      aria-label={role
-        ? `${role} · ${agent.name ?? `#${agent.agentID}`}${
-          isEntry ? '（当前参赛智能体）' : ''
-        }`
-        : undefined}
-      title={isEntry ? '当前参赛智能体' : undefined}
+      aria-label={t(
+        role
+          ? `${t(role)} · ${agent.name ?? `#${agent.agentID}`}${
+            isEntry ? t('（当前参赛智能体）') : ''
+          }`
+          : undefined,
+      )}
+      title={t(isEntry ? '当前参赛智能体' : undefined)}
       className={`group flex min-h-11 items-center gap-3 rounded-md border px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-(--accent) [&+&]:mt-1 ${
         isEntry
           ? 'border-[rgba(224,74,47,0.5)] bg-[rgba(224,74,47,0.035)] hover:border-(--accent) hover:bg-[rgba(224,74,47,0.07)]'
@@ -530,7 +550,7 @@ function AgentRow({ agent, role }: { agent: MyAgentDTO; role?: string }) {
           {isEntry
             ? (
               <span className='sr-only'>
-                （当前参赛智能体）
+                {t('（当前参赛智能体）')}
               </span>
             )
             : null}

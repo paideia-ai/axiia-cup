@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 
@@ -119,13 +120,15 @@ export function ReplayControls({
   total: number
   children?: ReactNode
 }) {
+  const t = useTranslate()
+
   const { state } = handle
   const playLabel = state.playing ? '暂停' : state.anchorKey ? '继续' : '播放'
   return (
     <Card {...tm('FA.replay-controls')}>
       <CardContent className='space-y-3 pt-5'>
         <div className='flex flex-wrap items-center gap-2'>
-          <Badge tone='info'>回放</Badge>
+          <Badge tone='info'>{t('回放')}</Badge>
           <span
             {...tm('FA.replay-progress')}
             className='text-xs tabular-nums text-(--foreground-subtle)'
@@ -139,7 +142,7 @@ export function ReplayControls({
                   {...tm('FA.replay-ended')}
                   className='text-sm font-semibold text-(--foreground)'
                 >
-                  回放结束
+                  {t('回放结束')}
                 </span>
                 <button
                   {...tm('FA.replay-restart-button')}
@@ -147,7 +150,7 @@ export function ReplayControls({
                   onClick={handle.restart}
                   className={PILL}
                 >
-                  重新播放
+                  {t('重新播放')}
                 </button>
               </>
             )
@@ -163,7 +166,7 @@ export function ReplayControls({
                       'border-(--accent) text-(--accent)',
                   )}
                 >
-                  {playLabel}
+                  {t(playLabel)}
                 </button>
                 <button
                   {...tm('FA.replay-back-button')}
@@ -172,7 +175,7 @@ export function ReplayControls({
                   disabled={state.cursor <= 0}
                   className={PILL}
                 >
-                  上一步
+                  {t('上一步')}
                 </button>
                 <button
                   {...tm('FA.replay-step-button')}
@@ -180,12 +183,12 @@ export function ReplayControls({
                   onClick={handle.stepOnce}
                   className={PILL}
                 >
-                  步进
+                  {t('步进')}
                 </button>
                 <div
                   {...tm('FA.replay-speed-group')}
                   role='group'
-                  aria-label='倍速'
+                  aria-label={t('倍速')}
                   className='flex items-center gap-1'
                 >
                   {REPLAY_SPEEDS.map((speed) => (
@@ -213,7 +216,7 @@ export function ReplayControls({
             onClick={handle.exit}
             className={cn(PILL, 'ml-auto')}
           >
-            退出回放
+            {t('退出回放')}
           </button>
         </div>
         {state.showNote
@@ -222,7 +225,9 @@ export function ReplayControls({
               {...tm('FA.replay-anchor-note')}
               className='text-xs text-(--warning)'
             >
-              倾向发生变化，值得停留——看看此刻裁判最挂心什么，按「继续」接着重演。
+              {t(
+                '倾向发生变化，值得停留——看看此刻裁判最挂心什么，按「继续」接着重演。',
+              )}
             </p>
           )
           : null}

@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { useRef } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 
@@ -43,6 +44,8 @@ function AgentEntry({ scenarioID, side, target, express }: {
   target: 'view' | 'build'
   express: boolean
 }) {
+  const t = useTranslate()
+
   // StrictMode replays effects; share the get-or-create request for this entry.
   const open = async () => {
     const before = await myAgents.list()
@@ -75,7 +78,7 @@ function AgentEntry({ scenarioID, side, target, express }: {
     [scenarioID, side],
   )
 
-  if (loading) return <p role='status'>正在打开智能体…</p>
+  if (loading) return <p role='status'>{t('正在打开智能体…')}</p>
   if (error || !data) {
     return (
       <div className='space-y-4'>
@@ -84,7 +87,7 @@ function AgentEntry({ scenarioID, side, target, express }: {
           className='text-sm text-(--accent)'
           {...tm('EA.entry-error')}
         >
-          {error ?? '打开智能体失败'}
+          {t(error ?? '打开智能体失败')}
         </p>
         <div className='flex gap-2'>
           <Button
@@ -93,10 +96,10 @@ function AgentEntry({ scenarioID, side, target, express }: {
               reload()
             }}
           >
-            重试
+            {t('重试')}
           </Button>
           <ButtonLink variant='secondary' to={`/scenarios/${scenarioID}`}>
-            返回场景
+            {t('返回场景')}
           </ButtonLink>
         </div>
       </div>
@@ -106,18 +109,18 @@ function AgentEntry({ scenarioID, side, target, express }: {
   if ('chooseRole' in data) {
     return (
       <div className='space-y-4'>
-        <h1 className='text-2xl font-bold'>创建智能体</h1>
-        <p>请选择一个角色。</p>
+        <h1 className='text-2xl font-bold'>{t('创建智能体')}</h1>
+        <p>{t('请选择一个角色。')}</p>
         <CreateAgentAction
           scenarioID={scenarioID}
           side={side}
           role='角色'
           express={express}
         >
-          选择角色
+          {t('选择角色')}
         </CreateAgentAction>
         <ButtonLink variant='secondary' to={`/scenarios/${scenarioID}`}>
-          返回场景
+          {t('返回场景')}
         </ButtonLink>
       </div>
     )

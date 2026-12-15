@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -11,6 +12,8 @@ export function AchievementToast({ event, accountID, onDismiss }: {
   accountID: string
   onDismiss: () => void
 }) {
+  const t = useTranslate()
+
   const { achievement } = event
   const flavor = achievement.flavor.trim()
   const [hovered, setHovered] = useState(false)
@@ -41,7 +44,7 @@ export function AchievementToast({ event, accountID, onDismiss }: {
   return (
     <aside
       className='achievement-toast'
-      aria-label='成就达成'
+      aria-label={t('成就达成')}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
@@ -56,9 +59,11 @@ export function AchievementToast({ event, accountID, onDismiss }: {
         target='_blank'
         rel='noopener noreferrer'
         className='achievement-toast-link'
-        aria-label={`${achievement.title}${
-          flavor ? `，“${flavor}”` : ''
-        }，在新标签页打开成就中心`}
+        aria-label={t(
+          '{0}{1}，在新标签页打开成就中心',
+          t(achievement.title),
+          flavor ? `${t('，')}“${t(flavor)}”` : '',
+        )}
       >
         <span className='achievement-toast-art'>
           <img src={achievement.iconURL} alt='' width={124} height={124} />
@@ -69,12 +74,12 @@ export function AchievementToast({ event, accountID, onDismiss }: {
           className='achievement-toast-copy'
         >
           <span className='achievement-toast-title'>
-            {achievement.title}
+            {t(achievement.title)}
           </span>
           {flavor
             ? (
               <span className='achievement-toast-flavor'>
-                “{flavor}”
+                “{t(flavor)}”
               </span>
             )
             : null}
@@ -83,7 +88,7 @@ export function AchievementToast({ event, accountID, onDismiss }: {
       <button
         type='button'
         onClick={onDismiss}
-        aria-label='关闭成就提示'
+        aria-label={t('关闭成就提示')}
         className='achievement-toast-close'
       >
         <X aria-hidden className='h-4 w-4' />

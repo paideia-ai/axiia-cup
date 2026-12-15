@@ -14,6 +14,14 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: 'build/client',
+    // Preload with the SPA, but cache the catalog independently of app edits.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'english', test: /[/\\]i18n[/\\]en\.json$/ }],
+        },
+      },
+    },
   },
   server: {
     port: 5173,

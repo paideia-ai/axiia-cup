@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { OutputBody, OutputBoundary, OutputText } from '../emotion-playback'
 import type { VerdictDTO } from '../../api/types'
 import { cn } from '../../lib/cn'
@@ -46,6 +47,8 @@ export function OsPendingCard({
   reasoning: string
   showTrace?: boolean
 }) {
+  const t = useTranslate()
+
   return (
     <div
       {...tm('FA.aside-pending')}
@@ -59,11 +62,11 @@ export function OsPendingCard({
         />
         <div className='flex flex-wrap items-center gap-2'>
           <span className='font-semibold text-(--warning)'>
-            {osTitle(labels)}
+            {t(osTitle(labels))}
           </span>
           <span className='inline-flex items-center gap-1 text-(--foreground-muted)'>
             <span className='h-1.5 w-1.5 animate-pulse rounded-full bg-(--accent)' />
-            {reasoning ? '正在斟酌措辞…' : '正在思考…'}
+            {t(reasoning ? '正在斟酌措辞…' : '正在思考…')}
           </span>
         </div>
       </div>
@@ -90,6 +93,8 @@ export function OsBeatCard({
   trace?: string | null
   showTrace?: boolean
 }) {
+  const t = useTranslate()
+
   const beat = parseOsBeat(verdict.output)
   const title = osTitle(labels)
 
@@ -118,13 +123,13 @@ export function OsBeatCard({
               {...tm('FA.aside-title')}
               className='font-semibold text-(--warning)'
             >
-              {title}
+              {t(title)}
             </span>
             <span
               {...tm('FA.aside-model')}
               className='text-(--foreground-muted)'
             >
-              {verdict.model}
+              {t(verdict.model)}
             </span>
             {highlight
               ? (
@@ -132,7 +137,7 @@ export function OsBeatCard({
                   {...tm('FA.aside-anchor-badge')}
                   className='rounded-full bg-[rgba(224,74,47,0.14)] px-2 py-0.5 text-[11px] font-semibold text-(--accent)'
                 >
-                  倾向变化
+                  {t('倾向变化')}
                 </span>
               )
               : null}
@@ -176,26 +181,31 @@ export function OsBeatCard({
                           'text-sm font-semibold text-(--foreground)',
                       )}
                     >
-                      最挂心：<OutputText text={beat.attention} />
+                      {t('最挂心：')}
+                      <OutputText text={beat.attention} />
                     </span>
                   )
                   : null}
                 {beat.favor
                   ? (
                     <span>
-                      {beat.dimension === 'stance'
-                        ? '倾向立场：'
-                        : '当前倾向（旧版）：'}
+                      {t(
+                        beat.dimension === 'stance'
+                          ? '倾向立场：'
+                          : '当前倾向（旧版）：',
+                      )}
                       <OutputText
-                        text={beat.dimension === 'stance'
-                          ? beat.favor
-                          : speakerName(labels, beat.favor)}
+                        text={t(
+                          beat.dimension === 'stance'
+                            ? beat.favor
+                            : speakerName(labels, beat.favor),
+                        )}
                         source={beat.favor}
                       />
                       {beat.strength
                         ? (
                           <OutputText
-                            text={`（${beat.strength}）`}
+                            text={`${t('（')}${t(beat.strength)}${t('）')}`}
                             source={beat.strength}
                           />
                         )
@@ -217,7 +227,7 @@ export function OsBeatCard({
                 onClick={onResume}
                 className='inline-flex cursor-pointer items-center rounded-full bg-(--accent) px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90'
               >
-                继续
+                {t('继续')}
               </button>
             </div>
           )

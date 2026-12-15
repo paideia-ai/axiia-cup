@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { OutputBody, OutputBoundary, OutputText } from './emotion-playback'
 import type { ReactNode } from 'react'
 import './verdict-accent.css'
@@ -27,6 +28,8 @@ export function VerdictBody({
   labels: SpeakerLabels
   judgmentContent?: ReactNode
 }) {
+  const t = useTranslate()
+
   const parsed = parseVerdict(verdict.output)
   const visitOrder = isVisitOrder(verdict, labels)
   const fields = visitOrder
@@ -39,7 +42,7 @@ export function VerdictBody({
       {fields.map((field) => (
         <div {...tm('FA.verdict-field')} key={field.key} className='space-y-1'>
           <p className='text-[11px] font-semibold tracking-[0.08em] text-(--foreground-muted)'>
-            {visitOrder && field.key === 'first-side' ? '先见' : field.label}
+            {t(visitOrder && field.key === 'first-side' ? '先见' : field.label)}
           </p>
           {judgmentContent && (field.key === 'judgment' || field.key === '判决')
             ? judgmentContent
@@ -57,7 +60,7 @@ export function VerdictBody({
                     (visitOrder && field.key === 'first-side')
                   ? (
                     <OutputText
-                      text={speakerName(labels, line)}
+                      text={t(speakerName(labels, line))}
                       source={line}
                     />
                   )
@@ -102,6 +105,8 @@ export function VerdictCard({
   showTrace?: boolean
   judgmentContent?: ReactNode
 }) {
+  const t = useTranslate()
+
   const visitOrder = isVisitOrder(verdict, labels)
   return (
     <OutputBoundary
@@ -129,14 +134,16 @@ export function VerdictCard({
                 ? 'text-base font-semibold text-(--foreground)'
                 : 'text-sm font-semibold text-(--foreground)'}
             >
-              {visitOrder
-                ? '貂蝉·裁定先后'
-                : title ?? verdictLabel(verdict.key)}
+              {t(
+                visitOrder
+                  ? '貂蝉·裁定先后'
+                  : title ?? verdictLabel(verdict.key),
+              )}
             </h2>
             {interim && !visitOrder
               ? (
                 <Badge {...tm('FA.verdict-interim-badge')} tone='warning'>
-                  仅观众可见 · 未注入角色
+                  {t('仅观众可见 · 未注入角色')}
                 </Badge>
               )
               : null}
@@ -144,7 +151,7 @@ export function VerdictCard({
               {...tm('FA.verdict-model')}
               className='text-xs text-(--foreground-muted)'
             >
-              {verdict.model}
+              {t(verdict.model)}
             </span>
           </div>
 

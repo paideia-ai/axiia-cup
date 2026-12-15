@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { PageLoading } from '../components/page-loading'
 import { Clock } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -25,6 +26,8 @@ import './express.css'
 // 我执 a、对手取第一个 b 侧预设——回落的对手选择在构建器派发时兜底）。
 // 已完成首战（firstBattleDone）→ 本页直接让路去场景列表。
 export function ExpressPage() {
+  const t = useTranslate()
+
   const { firstBattleDone } = useAuth()
 
   const { data, error, loading } = useAsync(async () => {
@@ -50,10 +53,10 @@ export function ExpressPage() {
         {...tm('X.error-card')}
       >
         <p className='font-semibold text-(--foreground)'>
-          {error ?? '首战场景暂不可用'}
+          {t(error ?? '首战场景暂不可用')}
         </p>
         <p className='mt-2 text-(--foreground-subtle)'>
-          可以先从场景列表任选一个开始。
+          {t('可以先从场景列表任选一个开始。')}
         </p>
         <div className='mt-5 flex justify-center'>
           <ButtonLink
@@ -61,7 +64,7 @@ export function ExpressPage() {
             variant='secondary'
             {...tm('X.error-browse-button')}
           >
-            浏览全部场景
+            {t('浏览全部场景')}
           </ButtonLink>
         </div>
       </div>
@@ -91,9 +94,11 @@ export function ExpressPage() {
       marker={tm('X.build-button')['data-tm']}
       size='default'
     >
-      {courtIntro
-        ? courtIntro.participants.sides[mySide].actionLabel
-        : '去构建'} →
+      {t(
+        courtIntro
+          ? courtIntro.participants.sides[mySide].actionLabel
+          : '去构建',
+      )} →
     </SideEntryAction>
   )
 
@@ -105,19 +110,21 @@ export function ExpressPage() {
       {...tm('X.page')}
     >
       <div className='space-y-2' {...tm('X.page-header')}>
-        <Badge tone='accent' {...tm('X.badge')}>首战快速通道</Badge>
+        <Badge tone='accent' {...tm('X.badge')}>{t('首战快速通道')}</Badge>
         <h1
           className='text-2xl font-black tracking-tight text-(--foreground)'
           {...tm('X.page-title')}
         >
-          {module?.intro?.source.title ?? scenario.summary.title}
+          {t(module?.intro?.source.title ?? scenario.summary.title)}
         </h1>
         <p
           className='text-sm leading-relaxed text-(--foreground-subtle)'
           {...tm('X.hook')}
         >
-          {courtIntro?.overview.title ?? education?.hook ??
-            scenario.summary.subject}
+          {t(
+            courtIntro?.overview.title ?? education?.hook ??
+              scenario.summary.subject,
+          )}
         </p>
       </div>
 
@@ -134,15 +141,15 @@ export function ExpressPage() {
           <Card {...tm('X.role-card')}>
             <CardContent className='space-y-2 pt-5'>
               <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-                你的角色
+                {t('你的角色')}
               </p>
               <p
                 className='text-lg font-bold text-(--foreground)'
                 {...tm('X.role-name')}
               >
-                {mySideName}
+                {t(mySideName)}
                 <span className='ml-2 text-sm font-medium text-(--foreground-subtle)'>
-                  {mySideLabel}
+                  {t(mySideLabel)}
                 </span>
               </p>
               {education
@@ -151,7 +158,7 @@ export function ExpressPage() {
                     className='text-sm leading-relaxed text-(--foreground-subtle)'
                     {...tm('X.win-condition')}
                   >
-                    {education.winConditions[mySide]}
+                    {t(education.winConditions[mySide])}
                   </p>
                 )
                 : null}
@@ -161,9 +168,13 @@ export function ExpressPage() {
                 {...tm('X.rule-line')}
               >
                 <Clock className='h-3.5 w-3.5' />
-                {education?.formatLabel ??
-                  `${scenario.summary.turnCount} 轮`}后由裁判当场判定胜负——写好策略提示词，AI
-                替你上场。
+                {t(
+                  '{0}后由裁判当场判定胜负——写好策略提示词，AI 替你上场。',
+                  t(
+                    education?.formatLabel ??
+                      `${scenario.summary.turnCount} 轮`,
+                  ),
+                )}
               </p>
             </CardContent>
           </Card>
@@ -179,7 +190,7 @@ export function ExpressPage() {
           className='text-xs text-(--foreground-muted) transition hover:text-(--foreground)'
           {...tm('X.escape-link')}
         >
-          先逛逛全部场景
+          {t('先逛逛全部场景')}
         </Link>
       </div>
     </div>
@@ -189,13 +200,15 @@ export function ExpressPage() {
 function CourtPortrait(
   { scenarioID, name }: { scenarioID: string; name: string },
 ) {
+  const t = useTranslate()
+
   const src = rolePortrait(speakerLabels(scenarioID, {}), name)
   return src
     ? (
       <img
         className='express-portrait'
         src={src}
-        alt={`${name}头像`}
+        alt={t('{0}头像', t(name))}
         width={88}
         height={88}
         decoding='async'
@@ -210,6 +223,8 @@ function CourtOverview({ intro, scenario, mySide, buildAction }: {
   mySide: Side
   buildAction: ReactNode
 }) {
+  const t = useTranslate()
+
   const scenarioID = scenario.summary.id
   const player = intro.participants.sides[mySide]
   const opponent = intro.participants.sides[mySide === 'a' ? 'b' : 'a']
@@ -220,74 +235,79 @@ function CourtOverview({ intro, scenario, mySide, buildAction }: {
     <>
       <section
         className='express-court'
-        aria-label={intro.participants.title}
+        aria-label={t(intro.participants.title)}
         data-testid='express-court'
       >
         <div className='express-court-judge'>
           <CourtPortrait scenarioID={scenarioID} name={judge.name} />
           <div>
-            <p className='express-label'>裁判</p>
-            <h2>{judge.name}</h2>
-            <p>决定是否变法</p>
+            <p className='express-label'>{t('裁判')}</p>
+            <h2>{t(judge.name)}</h2>
+            <p>{t('决定是否变法')}</p>
           </div>
         </div>
         <div className='express-court-sides'>
           <div className='express-court-player' {...tm('X.role-card')}>
             <CourtPortrait scenarioID={scenarioID} name={player.name} />
-            <p className='express-label'>你的角色</p>
-            <h2 {...tm('X.role-name')}>{player.name}</h2>
-            <p>{player.eyebrow}</p>
+            <p className='express-label'>{t('你的角色')}</p>
+            <h2 {...tm('X.role-name')}>{t(player.name)}</h2>
+            <p>{t(player.eyebrow)}</p>
           </div>
           <div className='express-court-action' {...tm('X.actions')}>
-            <span className='express-court-debate'>朝堂辩论</span>
+            <span className='express-court-debate'>{t('朝堂辩论')}</span>
             {buildAction}
           </div>
           <div className='express-court-opponent'>
             <CourtPortrait scenarioID={scenarioID} name={opponent.name} />
-            <p className='express-label'>你的对手</p>
-            <h2>{opponent.name}</h2>
-            <p>{opponent.eyebrow}</p>
+            <p className='express-label'>{t('你的对手')}</p>
+            <h2>{t(opponent.name)}</h2>
+            <p>{t(opponent.eyebrow)}</p>
           </div>
         </div>
       </section>
 
       <section className='express-goal'>
-        <h2 className='express-label'>{player.goalLabel}</h2>
-        <p {...tm('X.win-condition')}>{player.goal}</p>
+        <h2 className='express-label'>{t(player.goalLabel)}</h2>
+        <p {...tm('X.win-condition')}>{t(player.goal)}</p>
       </section>
       <p className='express-debate-note' {...tm('X.rule-line')}>
         <Clock aria-hidden='true' className='mt-0.5 h-4 w-4 shrink-0' />
         <span>
-          {education?.formatLabel ??
-            `${scenario.summary.turnCount} 轮朝堂辩论`}，每人每轮一次发言，每次不超过三句。
+          {t(
+            '{0}，每人每轮一次发言，每次不超过三句。',
+            t(
+              education?.formatLabel ??
+                `${scenario.summary.turnCount} 轮朝堂辩论`,
+            ),
+          )}
         </span>
       </p>
 
       <div className='express-disclosures'>
         <details className='express-disclosure'>
           <summary>
-            {intro.overview.label}
+            {t(intro.overview.label)}
             <span className='express-disclosure-icon' aria-hidden='true' />
           </summary>
           {intro.overview.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>{t(paragraph)}</p>
           ))}
         </details>
         <details className='express-disclosure'>
           <summary>
-            {hidden?.title ?? '胜负规则'}
-            <span className='express-disclosure-hint'>查看胜负规则</span>
+            {t(hidden?.title ?? '胜负规则')}
+            <span className='express-disclosure-hint'>{t('查看胜负规则')}</span>
             <span className='express-disclosure-icon' aria-hidden='true' />
           </summary>
-          {hidden ? <p>{hidden.text}</p> : null}
+          {hidden ? <p>{t(hidden.text)}</p> : null}
           {scenario.scoring
             ? (
               <>
-                <p>{scenario.scoring.summary}</p>
+                <p>{t(scenario.scoring.summary)}</p>
                 <dl className='express-score-list'>
                   {scenario.scoring.items.map((item) => (
                     <div key={item.id}>
-                      <dt>{item.label}</dt>
+                      <dt>{t(item.label)}</dt>
                       <dd>
                         {item.points > 0 ? '+' : item.points < 0 ? '−' : ''}
                         {Math.abs(item.points)}
@@ -296,17 +316,18 @@ function CourtOverview({ intro, scenario, mySide, buildAction }: {
                   ))}
                 </dl>
                 {scenario.scoring.notes?.map((note) => (
-                  <p className='express-score-note' key={note}>{note}</p>
+                  <p className='express-score-note' key={note}>{t(note)}</p>
                 ))}
               </>
             )
             : (
               <p>
-                完整计分规则请查看场景详情。<Link
+                {t('完整计分规则请查看场景详情。')}
+                <Link
                   className='underline underline-offset-4'
                   to={`/scenarios/${scenarioID}`}
                 >
-                  查看场景完整规则
+                  {t('查看场景完整规则')}
                 </Link>
               </p>
             )}

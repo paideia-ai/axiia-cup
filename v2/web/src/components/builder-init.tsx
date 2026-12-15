@@ -1,3 +1,4 @@
+import { useLanguage, useTranslate } from '../i18n/language'
 import { Check, ChevronLeft, Copy, X } from 'lucide-react'
 import {
   type ReactNode,
@@ -50,6 +51,9 @@ export function InitModes({
   initialTool = null,
   onDirect,
 }: InitModesProps) {
+  const language = useLanguage()
+  const t = useTranslate()
+
   const { used: presetsUsed, loading: presetsLoading, writeError, markUsed } =
     usePresetUsage(accountID, scenarioID)
   const [open, setOpen] = useState<'mcq' | 'meta' | null>(null)
@@ -66,7 +70,7 @@ export function InitModes({
   const rolePicker = presetRoles.length > 0
     ? (
       <fieldset disabled={transferring} className='mb-5 space-y-2'>
-        <legend className='mb-2 text-sm font-semibold'>选择角色</legend>
+        <legend className='mb-2 text-sm font-semibold'>{t('选择角色')}</legend>
         <div className='flex flex-wrap gap-2'>
           {presetRoles.map((role) => (
             <Button
@@ -77,7 +81,7 @@ export function InitModes({
               aria-pressed={previewRole?.key === role.key}
               onClick={() => setPreviewRoleKey(role.key)}
             >
-              {role.name}
+              {t(role.name)}
             </Button>
           ))}
         </div>
@@ -126,11 +130,11 @@ export function InitModes({
   return (
     <div
       className='flex flex-wrap items-center gap-x-2 gap-y-1'
-      aria-label='策略辅助'
+      aria-label={t('策略辅助')}
       {...tm('E.init-card')}
     >
       <span className='text-xs text-(--foreground-subtle)'>
-        不知道怎么指挥智能体？
+        {t('不知道怎么指挥智能体？')}
       </span>
       <div className='flex flex-wrap items-center gap-1'>
         <Button
@@ -140,12 +144,12 @@ export function InitModes({
           onClick={() => setOpen('meta')}
           {...tm('E.init-tab-meta')}
         >
-          让 AI 帮你想策略
+          {t('让 AI 帮你想策略')}
         </Button>
         {presetsLoading
           ? (
             <Button size='sm' variant='ghost' disabled>
-              正在加载预设策略…
+              {t('正在加载预设策略…')}
             </Button>
           )
           : presetsUsed
@@ -170,19 +174,23 @@ export function InitModes({
               }}
               {...tm('E.init-tab-mcq')}
             >
-              选择预设策略
+              {t('选择预设策略')}
             </Button>
           )}
       </div>
 
       {writeError
-        ? <p role='alert' className='text-xs text-(--accent)'>{writeError}</p>
+        ? (
+          <p role='alert' className='text-xs text-(--accent)'>
+            {t(writeError)}
+          </p>
+        )
         : null}
 
       {open === 'mcq' && !disabled
         ? (
           <ToolDialog
-            title='选择预设策略'
+            title={t('选择预设策略')}
             entry={express}
             leaving={transferring}
             onClose={() => {
@@ -192,6 +200,12 @@ export function InitModes({
             returnFocus={returnToPreset}
           >
             {rolePicker}
+            {language === 'en' && (
+              <p className='mb-3 text-sm text-(--foreground-subtle)'>
+                Your answers will fill the editor with a Chinese strategy
+                prompt. You can edit it before saving.
+              </p>
+            )}
             {previewDeck
               ? (
                 <McqFlow
@@ -206,15 +220,16 @@ export function InitModes({
               : (
                 <div className='space-y-4'>
                   <p className='text-sm text-(--foreground-subtle)'>
-                    这个角色暂时没有预设策略。你可以直接编写，或让你的 AI
-                    帮你想策略。
+                    {t(
+                      '这个角色暂时没有预设策略。你可以直接编写，或让你的 AI 帮你想策略。',
+                    )}
                   </p>
                   <Button
                     size='sm'
                     variant='secondary'
                     onClick={() => setOpen('meta')}
                   >
-                    让 AI 帮你想策略
+                    {t('让 AI 帮你想策略')}
                   </Button>
                 </div>
               )}
@@ -225,7 +240,7 @@ export function InitModes({
       {open === 'meta' && !disabled
         ? (
           <ToolDialog
-            title='让 AI 帮你想策略'
+            title={t('让 AI 帮你想策略')}
             onClose={() => setOpen(null)}
           >
             <MetaDraft metaPrompt={metaPrompt} />
@@ -249,6 +264,8 @@ function McqFlow({
   onFill: (text: string) => void
   onTransferStart: () => void
 }) {
+  const t = useTranslate()
+
   const [step, setStep] = useState(0)
   const [selections, setSelections] = useState<DeckSelections>({})
   const [confirmReplace, setConfirmReplace] = useState(false)
@@ -312,7 +329,7 @@ function McqFlow({
     <div className='relative space-y-5'>
       <div
         className='flex gap-2'
-        aria-label={`第 ${step + 1} 题，共 ${deck.questions.length} 题`}
+        aria-label={t('第 {0} 题，共 {1} 题', step + 1, deck.questions.length)}
       >
         {deck.questions.map((item, index) => (
           <span
@@ -333,7 +350,7 @@ function McqFlow({
             {String(deck.questions.length).padStart(2, '0')}
           </span>
           <span className='mt-2 block text-lg font-semibold leading-7'>
-            {question.prompt}
+            {t(question.prompt)}
           </span>
         </legend>
         <div className='mt-5 grid gap-3'>
@@ -362,9 +379,9 @@ function McqFlow({
                 >
                   {active
                     ? <Check aria-hidden='true' className='h-3.5 w-3.5' />
-                    : String.fromCharCode(65 + index)}
+                    : t(String.fromCharCode(65 + index))}
                 </span>
-                {option.label}
+                {t(option.label)}
               </button>
             )
           })}
@@ -373,7 +390,7 @@ function McqFlow({
       {overLimit
         ? (
           <p role='alert' className='text-sm text-(--accent)'>
-            生成结果超过字数上限，请返回修改选项。
+            {t('生成结果超过字数上限，请返回修改选项。')}
           </p>
         )
         : null}
@@ -385,7 +402,7 @@ function McqFlow({
             className='space-y-3 rounded-md border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.08)] p-3'
           >
             <p className='text-sm text-(--warning)'>
-              主输入框已有策略，是否用这份预设策略替换？
+              {t('主输入框已有策略，是否用这份预设策略替换？')}
             </p>
             <div className='flex gap-2'>
               <Button
@@ -396,14 +413,14 @@ function McqFlow({
                   commit(assembled)
                 }}
               >
-                替换当前草稿
+                {t('替换当前草稿')}
               </Button>
               <Button
                 size='sm'
                 variant='secondary'
                 onClick={() => setConfirmReplace(false)}
               >
-                取消
+                {t('取消')}
               </Button>
             </div>
           </div>
@@ -421,7 +438,7 @@ function McqFlow({
           }}
         >
           <ChevronLeft aria-hidden='true' className='mr-1 h-4 w-4' />
-          上一题
+          {t('上一题')}
         </Button>
       </div>
       {transferring
@@ -429,7 +446,7 @@ function McqFlow({
           <div
             className='mcq-transfer absolute inset-0 z-10 flex items-center justify-center'
             role='status'
-            aria-label='正在填入工作区'
+            aria-label={t('正在填入工作区')}
           >
             <span aria-hidden='true' className='mcq-transfer-line' />
           </div>
@@ -440,6 +457,9 @@ function McqFlow({
 }
 
 function MetaDraft({ metaPrompt }: { metaPrompt: string }) {
+  const language = useLanguage()
+  const t = useTranslate()
+
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
     'idle',
   )
@@ -456,12 +476,21 @@ function MetaDraft({ metaPrompt }: { metaPrompt: string }) {
   return (
     <div className='space-y-4'>
       <p className='text-sm leading-7 text-(--foreground-subtle)'>
-        复制下面的策略构建提示词，发给你常用的
-        AI。它会与你讨论、帮你完善策略；等你确认后，再生成最终策略提示词。
-        将最终策略粘贴回构建器的主输入框。
+        {t(
+          '复制下面的策略构建提示词，发给你常用的 AI。它会与你讨论、帮你完善策略；等你确认后，再生成最终策略提示词。 将最终策略粘贴回构建器的主输入框。',
+        )}
       </p>
+      {language === 'en' && (
+        <p className='text-xs text-(--foreground-subtle)'>
+          The button copies the original Chinese instructions. For an English
+          conversation, add “Please discuss the strategy with me in English and
+          write the final prompt in Chinese.”
+        </p>
+      )}
       <pre
-        aria-label='策略构建提示词内容'
+        lang='zh-CN'
+        translate='no'
+        aria-label={t('策略构建提示词内容')}
         tabIndex={0}
         className='max-h-72 select-text overflow-y-auto whitespace-pre-wrap rounded-md border border-(--border-soft) bg-white/2 p-3 font-sans text-xs leading-6 text-(--foreground-subtle)'
         {...tm('E.meta-prompt-text')}
@@ -471,7 +500,7 @@ function MetaDraft({ metaPrompt }: { metaPrompt: string }) {
       {copyState === 'failed'
         ? (
           <p role='status' className='text-xs text-(--warning)'>
-            无法自动复制，请手动选择上方策略构建提示词并复制。
+            {t('无法自动复制，请手动选择上方策略构建提示词并复制。')}
           </p>
         )
         : null}
@@ -484,7 +513,7 @@ function MetaDraft({ metaPrompt }: { metaPrompt: string }) {
         {copyState === 'copied'
           ? <Check aria-hidden='true' className='mr-1.5 h-3.5 w-3.5' />
           : <Copy aria-hidden='true' className='mr-1.5 h-3.5 w-3.5' />}
-        {copyState === 'copied' ? '已复制' : '复制策略构建提示词'}
+        {t(copyState === 'copied' ? '已复制' : '复制策略构建提示词')}
       </Button>
     </div>
   )
@@ -505,6 +534,8 @@ function ToolDialog({
   entry?: boolean
   leaving?: boolean
 }) {
+  const t = useTranslate()
+
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleID = useId()
 
@@ -541,10 +572,10 @@ function ToolDialog({
       } ${leaving ? 'mcq-dialog--leaving' : ''}`}
     >
       <div className='sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-(--border-soft) bg-(--surface-elevated) px-5 py-4'>
-        <h2 id={titleID} className='font-semibold'>{title}</h2>
+        <h2 id={titleID} className='font-semibold'>{t(title)}</h2>
         <button
           type='button'
-          aria-label='关闭弹窗'
+          aria-label={t('关闭弹窗')}
           onClick={onClose}
           className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-(--foreground-subtle) transition hover:bg-white/4 hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-(--accent) md:h-8 md:w-8'
         >

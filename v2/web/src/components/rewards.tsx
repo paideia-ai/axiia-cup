@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Coins, Gift } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -14,6 +15,8 @@ import {
 import { Button } from './ui/button'
 
 export function PointsIndicator() {
+  const t = useTranslate()
+
   const state = useRewards()
   if (!state || (state.unavailable && !state.wallet)) return null
   const balance = state.wallet?.balance
@@ -26,11 +29,13 @@ export function PointsIndicator() {
   return (
     <Link
       to='/rewards'
-      aria-label={label}
+      aria-label={t(label)}
       aria-busy={pending || undefined}
-      title={state.error
-        ? balance == null ? state.error : '上次确认余额，刷新失败'
-        : undefined}
+      title={t(
+        state.error
+          ? balance == null ? state.error : '上次确认余额，刷新失败'
+          : undefined,
+      )}
       className='inline-flex shrink-0 items-center gap-1 rounded-full px-1 py-1.5 text-xs font-semibold text-(--foreground-subtle) hover:text-(--foreground) sm:px-2'
       data-spec='U18-C18'
     >
@@ -45,10 +50,12 @@ export function PointsIndicator() {
 export function BattleAvailabilityNotice(
   { quoteState }: { quoteState: BattleQuoteState },
 ) {
+  const t = useTranslate()
+
   if (quoteState.loading) {
     return (
       <p role='status' className='mb-3 text-xs text-(--foreground-subtle)'>
-        正在确认对战资格…
+        {t('正在确认对战资格…')}
       </p>
     )
   }
@@ -58,21 +65,27 @@ export function BattleAvailabilityNotice(
         className='mb-3 flex items-center justify-between gap-2 text-xs text-(--warning)'
         role='alert'
       >
-        <span>暂时无法开始对战，请重试。</span>
+        <span>{t('暂时无法开始对战，请重试。')}</span>
         <Button variant='secondary' size='sm' onClick={quoteState.retry}>
-          重试
+          {t('重试')}
         </Button>
       </div>
     )
   }
   return quoteState.blocked
-    ? <p role='status' className='mb-3 text-xs text-(--warning)'>积分不足</p>
+    ? (
+      <p role='status' className='mb-3 text-xs text-(--warning)'>
+        {t('积分不足')}
+      </p>
+    )
     : null
 }
 
 // The caller keys this by account + match; no previous match's success can bleed
 // into the next route. Eligibility and amount are always returned by the server.
 export function RewardClaimCard({ matchID }: { matchID: number }) {
+  const t = useTranslate()
+
   const walletState = useRewards()
   const [reward, setReward] = useState<MatchRewardResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -150,28 +163,30 @@ export function RewardClaimCard({ matchID }: { matchID: number }) {
   }
   return (
     <section
-      aria-label='胜利奖励'
+      aria-label={t('胜利奖励')}
       className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-(--surface) px-5 py-4'
       data-spec='U18-C17 U18-C19 U19-C10'
     >
       <div className='space-y-1'>
         <p className='flex items-center gap-2 text-sm font-semibold text-(--foreground)'>
           <Gift aria-hidden className='h-4 w-4 text-(--accent)' />
-          胜利奖励{reward ? ` · ${reward.points} 积分` : ''}
+          {t('胜利奖励{0}', t(reward ? ` · ${reward.points} 积分` : ''))}
         </p>
         <p role='status' className='text-xs text-(--foreground-subtle)'>
-          {reward?.status === 'claimed'
-            ? `已领取 · +${reward.points} 积分`
-            : '点击领取，将胜利化为下一场的机会。'}
+          {t(
+            reward?.status === 'claimed'
+              ? `已领取 · +${reward.points} 积分`
+              : '点击领取，将胜利化为下一场的机会。',
+          )}
         </p>
         {error
-          ? <p role='alert' className='text-sm text-(--warning)'>{error}</p>
+          ? <p role='alert' className='text-sm text-(--warning)'>{t(error)}</p>
           : null}
       </div>
       {reward?.status === 'claimable'
         ? (
           <Button onClick={() => void claim()} disabled={busy}>
-            {busy ? '领取中…' : '领取奖励'}
+            {t(busy ? '领取中…' : '领取奖励')}
           </Button>
         )
         : !reward && error
@@ -180,7 +195,7 @@ export function RewardClaimCard({ matchID }: { matchID: number }) {
             variant='secondary'
             onClick={() => setNonce((value) => value + 1)}
           >
-            重试
+            {t('重试')}
           </Button>
         )
         : null}

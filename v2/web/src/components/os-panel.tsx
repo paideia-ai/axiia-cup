@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { versionIDLabel } from '../lib/version-label'
 import { sideDisplayName } from '../lib/side-display-name'
 import {
@@ -78,6 +79,8 @@ export function OsPanel({
   hasOppositeAgent,
   preferVersionID = null,
 }: OsPanelProps) {
+  const t = useTranslate()
+
   const navigate = useNavigate()
   const liveRef = useRef(true)
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -356,7 +359,7 @@ export function OsPanel({
           to={agentEntryUrl(scenarioID, oppositeSide)}
           {...openMarker}
         >
-          {openLabel}（{sideNameOf(oppositeSide)}）
+          {t(openLabel)}（{t(sideNameOf(oppositeSide))}）
         </ButtonLink>
       )
       : rolesForSide(roleModule, oppositeSide).length > 1
@@ -370,7 +373,7 @@ export function OsPanel({
           marker={createMarker['data-tm']}
           variant='secondary'
         >
-          创建对侧智能体（{sideNameOf(oppositeSide)}）
+          {t('创建对侧智能体（{0}）', t(sideNameOf(oppositeSide)))}
         </CreateAgentAction>
       )
       : (
@@ -380,7 +383,7 @@ export function OsPanel({
           to={agentEntryUrl(scenarioID, oppositeSide)}
           {...createMarker}
         >
-          创建对侧智能体（{sideNameOf(oppositeSide)}）
+          {t('创建对侧智能体（{0}）', t(sideNameOf(oppositeSide)))}
         </ButtonLink>
       )
 
@@ -581,6 +584,7 @@ export function OsPanel({
     roles: readonly (RoleIdentityDTO | null | undefined)[],
   ) =>
     opponentRoleLabel(scenarioID, oppositeSide, roles, sideNameOf(oppositeSide))
+      .split(' / ').map((name) => t(name)).join(' / ')
   const modelLabel = (modelID: string) =>
     cfg?.models.find((model) => model.id === modelID)?.label ?? modelID
   const filteredRivals = rivals.filter((rival) =>
@@ -628,13 +632,13 @@ export function OsPanel({
                   className='text-base font-semibold leading-6 text-(--foreground)'
                   {...tm('OS.panel-title')}
                 >
-                  出战{' '}
+                  {t('出战')}{' '}
                   <span className='font-normal text-(--foreground-muted)'>
-                    · {scenario.summary.title}
+                    · {t(scenario.summary.title)}
                   </span>
                 </Dialog.Title>
                 <Dialog.Close
-                  aria-label='关闭'
+                  aria-label={t('关闭')}
                   disabled={dismissLocked}
                   className='-m-2 rounded-md p-3.5 text-(--foreground-muted) transition hover:bg-white/4 hover:text-(--foreground) disabled:cursor-not-allowed disabled:opacity-50'
                   {...tm('OS.close-button')}
@@ -643,7 +647,7 @@ export function OsPanel({
                 </Dialog.Close>
               </div>
               <Dialog.Description className='sr-only'>
-                选择对手
+                {t('选择对手')}
               </Dialog.Description>
               <div
                 className='mt-5 flex items-start justify-between gap-4'
@@ -653,17 +657,19 @@ export function OsPanel({
                   <p className='flex flex-wrap items-baseline gap-x-2 text-[18px] leading-7 font-semibold'>
                     {agentName
                       ? <span className='ph-no-capture'>{agentName}</span>
-                      : fieldedRoleName}
+                      : t(fieldedRoleName)}
                     {agentName && (
                       <span className='text-xs font-normal text-(--foreground-subtle)'>
-                        {fieldedRoleName}
+                        {t(fieldedRoleName)}
                       </span>
                     )}
                   </p>
                   <p className='mt-1 text-xs leading-5 text-(--foreground-muted)'>
-                    {fieldedVersion
-                      ? modelLabel(fieldedVersion.modelID)
-                      : '先保存一个版本才能出战。'}
+                    {t(
+                      fieldedVersion
+                        ? modelLabel(fieldedVersion.modelID)
+                        : '先保存一个版本才能出战。',
+                    )}
                   </p>
                 </div>
                 {fieldedVersion && (
@@ -676,7 +682,7 @@ export function OsPanel({
                     </span>
                     {fieldedVersionID === entryVersionID && (
                       <p className='mt-1 text-[11px] leading-5 text-(--foreground-muted)'>
-                        ★参赛版本
+                        {t('★参赛版本')}
                       </p>
                     )}
                   </div>
@@ -689,7 +695,7 @@ export function OsPanel({
                   className='mb-3 text-sm text-(--warning)'
                   {...tm('OS.trials-blocked-notice')}
                 >
-                  赛事进行中，试炼暂时关闭——请稍后再来
+                  {t('赛事进行中，试炼暂时关闭——请稍后再来')}
                 </p>
               )}
               {error && (
@@ -698,12 +704,12 @@ export function OsPanel({
                   className='mb-3 text-sm text-(--warning)'
                   {...tm('OS.error-notice')}
                 >
-                  {error}
+                  {t(error)}
                 </p>
               )}
               <BattleAvailabilityNotice quoteState={quoteState} />
               <div className='sr-only' role='status'>
-                {dispatching ? '正在创建对战，请稍候。' : ''}
+                {t(dispatching ? '正在创建对战，请稍候。' : '')}
               </div>
               <Tabs
                 value={tab}
@@ -722,7 +728,7 @@ export function OsPanel({
                     className='min-w-0 flex-1 px-3 max-[360px]:px-2 max-[360px]:text-xs'
                     {...tm('OS.tab-pve')}
                   >
-                    NPC 练习
+                    {t('NPC 练习')}
                   </TabsTrigger>
                   <TabsTrigger
                     value='pvp'
@@ -742,7 +748,8 @@ export function OsPanel({
                           aria-hidden='true'
                           className='mr-1.5 h-3.5 w-3.5'
                         />
-                      )}玩家约战
+                      )}
+                    {t('玩家约战')}
                   </TabsTrigger>
                   <TabsTrigger
                     value='hotseat'
@@ -750,7 +757,7 @@ export function OsPanel({
                     className='min-w-0 flex-1 px-3 max-[360px]:px-2 max-[360px]:text-xs'
                     {...tm('OS.tab-hotseat')}
                   >
-                    左右手互搏
+                    {t('左右手互搏')}
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value='pve' className='space-y-2.5'>
@@ -760,13 +767,13 @@ export function OsPanel({
                         className='text-sm text-(--foreground-muted)'
                         {...tm('OS.pve-empty')}
                       >
-                        该场景暂无对手侧的预设对手。
+                        {t('该场景暂无对手侧的预设对手。')}
                       </p>
                     )
                     : opponentPresets.map((preset) => (
                       <BattleOpponentRow
                         key={preset.key}
-                        label={presetLabel(preset)}
+                        label={t(presetLabel(preset))}
                         detail={`${opponentRoles([preset.role])} · ${
                           modelLabel(preset.modelID)
                         }`}
@@ -785,14 +792,14 @@ export function OsPanel({
                     ? (
                       <div role='alert' className='space-y-3'>
                         <p className='text-sm text-(--foreground-subtle)'>
-                          对手暂时没有加载出来
+                          {t('对手暂时没有加载出来')}
                         </p>
                         <Button
                           variant='secondary'
                           size='sm'
                           onClick={() => setOpponentRetry((value) => value + 1)}
                         >
-                          重新加载
+                          {t('重新加载')}
                         </Button>
                       </div>
                     )
@@ -803,7 +810,7 @@ export function OsPanel({
                         className='text-sm text-(--foreground-subtle)'
                         {...tm('OS.hotseat-loading')}
                       >
-                        加载中…
+                        {t('加载中…')}
                       </p>
                     )
                     : selfOpponents.length === 0
@@ -813,9 +820,11 @@ export function OsPanel({
                         {...tm('OS.hotseat-empty')}
                       >
                         <p className='mb-4 text-sm font-medium'>
-                          {showCreateOpposite
-                            ? '你还没有对侧智能体'
-                            : '你还没有可出战的对侧智能体'}
+                          {t(
+                            showCreateOpposite
+                              ? '你还没有对侧智能体'
+                              : '你还没有可出战的对侧智能体',
+                          )}
                         </p>
                         {oppositeEntry(
                           '去完善对侧智能体',
@@ -828,10 +837,11 @@ export function OsPanel({
                       <BattleOpponentRow
                         key={opponent.agentID}
                         label={opponent.name ||
-                          `${sideNameOf(oppositeSide)} #${opponent.agentID}`}
-                        detail={`${
-                          opponentRoles([opponent.role])
-                        } · 我的智能体`}
+                          `${t(sideNameOf(oppositeSide))} #${opponent.agentID}`}
+                        detail={t(
+                          '{0} · 我的智能体',
+                          opponentRoles([opponent.role]),
+                        )}
                         disabled={rowDisabled}
                         pending={pendingOpponent === `self:${opponent.agentID}`}
                         onClick={() => void dispatchHotseat(opponent.agentID)}
@@ -850,7 +860,7 @@ export function OsPanel({
                           {...tm('OS.challenge-success')}
                         >
                           <p className='text-sm font-semibold'>
-                            已发起约战 · 对局已入队
+                            {t('已发起约战 · 对局已入队')}
                           </p>
                           {challengeDone.matchIDs.map((matchID) => (
                             <Link
@@ -858,7 +868,7 @@ export function OsPanel({
                               to={`/matches/${matchID}`}
                               className='text-sm underline'
                             >
-                              对局 · #{matchID}
+                              {t('对局 · #{0}', matchID)}
                             </Link>
                           ))}
                         </div>
@@ -869,7 +879,7 @@ export function OsPanel({
                           className='text-sm text-(--foreground-muted)'
                           {...tm('OS.challenge-unavailable')}
                         >
-                          约战功能尚未在该服务器启用——敬请期待
+                          {t('约战功能尚未在该服务器启用——敬请期待')}
                         </p>
                       )
                       : (
@@ -879,9 +889,11 @@ export function OsPanel({
                             {...tm('OS.pvp-mode-switch')}
                           >
                             <p className='text-sm text-(--foreground-subtle)'>
-                              {pvpMode === 'byid'
-                                ? '指定对方版本'
-                                : '选择对手玩家'}
+                              {t(
+                                pvpMode === 'byid'
+                                  ? '指定对方版本'
+                                  : '选择对手玩家',
+                              )}
                             </p>
                             <Button
                               variant='ghost'
@@ -896,9 +908,11 @@ export function OsPanel({
                               }}
                               {...tm('OS.pvp-mode-button')}
                             >
-                              {pvpMode === 'players'
-                                ? '指定版本 ID'
-                                : '返回玩家列表'}
+                              {t(
+                                pvpMode === 'players'
+                                  ? '指定版本 ID'
+                                  : '返回玩家列表',
+                              )}
                             </Button>
                           </div>
                           {pvpMode === 'players'
@@ -906,7 +920,7 @@ export function OsPanel({
                               ? (
                                 <div role='alert' className='space-y-3'>
                                   <p className='text-sm text-(--foreground-subtle)'>
-                                    对手暂时没有加载出来
+                                    {t('对手暂时没有加载出来')}
                                   </p>
                                   <Button
                                     variant='secondary'
@@ -914,7 +928,7 @@ export function OsPanel({
                                     onClick={() =>
                                       setOpponentRetry((value) => value + 1)}
                                   >
-                                    重新加载
+                                    {t('重新加载')}
                                   </Button>
                                 </div>
                               )
@@ -924,7 +938,7 @@ export function OsPanel({
                                   className='text-sm text-(--foreground-subtle)'
                                   {...tm('OS.rivals-loading')}
                                 >
-                                  加载中…
+                                  {t('加载中…')}
                                 </p>
                               )
                               : rivals.length === 0
@@ -933,9 +947,11 @@ export function OsPanel({
                                   className='text-sm text-(--foreground-muted)'
                                   {...tm('OS.rivals-empty')}
                                 >
-                                  {rivalsUnattributed
-                                    ? '暂不支持按玩家约战，请使用指定版本 ID'
-                                    : '暂无可约战的对手玩家'}
+                                  {t(
+                                    rivalsUnattributed
+                                      ? '暂不支持按玩家约战，请使用指定版本 ID'
+                                      : '暂无可约战的对手玩家',
+                                  )}
                                 </p>
                               )
                               : (
@@ -943,8 +959,8 @@ export function OsPanel({
                                   {rivals.length > 6 && (
                                     <Input
                                       type='search'
-                                      aria-label='搜索玩家'
-                                      placeholder='输入玩家名称'
+                                      aria-label={t('搜索玩家')}
+                                      placeholder={t('输入玩家名称')}
                                       value={search}
                                       disabled={dispatching}
                                       onChange={(event) =>
@@ -958,9 +974,10 @@ export function OsPanel({
                                     >
                                       <BattleOpponentRow
                                         label={rival.displayName}
-                                        detail={`对方执${
-                                          opponentRoles(rival.roles)
-                                        }`}
+                                        detail={t(
+                                          '对方执{0}',
+                                          opponentRoles(rival.roles),
+                                        )}
                                         disabled={rowDisabled}
                                         pending={pendingOpponent ===
                                           `player:${rival.accountID}`}
@@ -979,7 +996,7 @@ export function OsPanel({
                                       role='status'
                                       className='text-sm text-(--foreground-muted)'
                                     >
-                                      没有找到这位玩家，试试其他名称。
+                                      {t('没有找到这位玩家，试试其他名称。')}
                                     </p>
                                   )}
                                 </div>
@@ -998,7 +1015,7 @@ export function OsPanel({
                                   <Input
                                     value={idInput}
                                     disabled={dispatching}
-                                    aria-label='对方版本 ID'
+                                    aria-label={t('对方版本 ID')}
                                     aria-invalid={!!idError}
                                     inputMode='numeric'
                                     onChange={(event) => {
@@ -1010,7 +1027,7 @@ export function OsPanel({
                                       setIdError(null)
                                       setIdLooking(false)
                                     }}
-                                    placeholder='输入对方版本 ID'
+                                    placeholder={t('输入对方版本 ID')}
                                     {...tm('OS.byid-input')}
                                   />
                                   <Button
@@ -1022,7 +1039,7 @@ export function OsPanel({
                                       idInput.trim() === ''}
                                     {...tm('OS.byid-lookup-button')}
                                   >
-                                    {idLooking ? '查询中…' : '查询'}
+                                    {t(idLooking ? '查询中…' : '查询')}
                                   </Button>
                                 </form>
                                 {idError && (
@@ -1031,7 +1048,7 @@ export function OsPanel({
                                     className='text-xs text-(--warning)'
                                     {...tm('OS.byid-error')}
                                   >
-                                    {idError}
+                                    {t(idError)}
                                   </p>
                                 )}
                                 {idRef && (
@@ -1074,8 +1091,10 @@ export function OsPanel({
                           className='text-sm font-medium text-(--foreground-subtle)'
                           {...tm('OS.gate-rule-text')}
                         >
-                          每侧各赢 ≥{gateProgress.a.needed}{' '}
-                          场 NPC 练习解锁玩家约战
+                          {t(
+                            '每侧各赢 ≥{0} 场 NPC 练习解锁玩家约战',
+                            gateProgress.a.needed,
+                          )}
                         </p>
                         <div className='flex flex-wrap justify-center gap-2'>
                           {(['a', 'b'] as const).map((which) => (
@@ -1086,7 +1105,7 @@ export function OsPanel({
                                 : 'info'}
                               {...tm('OS.gate-side-badge')}
                             >
-                              {sideNameOf(which)}{' '}
+                              {t(sideNameOf(which))}{' '}
                               {sideProgressText(gateProgress[which])}
                               {sideMet(gateProgress[which]) ? ' ✓' : ''}
                             </Badge>
@@ -1100,7 +1119,7 @@ export function OsPanel({
                               onClick={() => setTab('pve')}
                               {...tm('OS.gate-practice-this-side')}
                             >
-                              去练习该侧（{sideNameOf(side)}）
+                              {t('去练习该侧（{0}）', t(sideNameOf(side)))}
                             </Button>
                           )}
                           {!sideMet(gateProgress[oppositeSide]) &&
@@ -1122,7 +1141,7 @@ export function OsPanel({
                           className='h-5 w-5 text-(--foreground-muted)'
                         />
                         <p className='text-sm text-(--foreground-subtle)'>
-                          双侧各自赢下 PVE 练习后解锁玩家约战
+                          {t('双侧各自赢下 PVE 练习后解锁玩家约战')}
                         </p>
                       </div>
                     )}

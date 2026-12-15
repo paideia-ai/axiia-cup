@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -17,25 +18,29 @@ function statusTone(status: string) {
 }
 
 function SlotsCard() {
+  const t = useTranslate()
+
   const { data, error, loading } = useAsync(() => admin.slots(), [])
 
   return (
     <Card {...tm('ADM.slots-card')}>
       <CardContent className='space-y-3 pt-5'>
-        <h2 className='text-sm font-semibold text-(--foreground)'>场景槽位</h2>
+        <h2 className='text-sm font-semibold text-(--foreground)'>
+          {t('场景槽位')}
+        </h2>
         {loading && !data
           ? (
             <p
               {...tm('ADM.slots-loading')}
               className='text-sm text-(--foreground-subtle)'
             >
-              加载中…
+              {t('加载中…')}
             </p>
           )
           : error
           ? (
             <p {...tm('ADM.slots-error')} className='text-sm text-(--accent)'>
-              {error}
+              {t(error)}
             </p>
           )
           : data && data.slots.length === 0
@@ -44,7 +49,7 @@ function SlotsCard() {
               {...tm('ADM.slots-empty')}
               className='text-sm text-(--foreground-subtle)'
             >
-              暂无槽位。
+              {t('暂无槽位。')}
             </p>
           )
           : (
@@ -56,9 +61,9 @@ function SlotsCard() {
                 <thead className='text-xs text-(--foreground-muted)'>
                   <tr>
                     <th className='py-2 pr-3 font-medium'>ID</th>
-                    <th className='py-2 pr-3 font-medium'>标题</th>
-                    <th className='py-2 pr-3 font-medium'>状态</th>
-                    <th className='py-2 font-medium'>脚本</th>
+                    <th className='py-2 pr-3 font-medium'>{t('标题')}</th>
+                    <th className='py-2 pr-3 font-medium'>{t('状态')}</th>
+                    <th className='py-2 font-medium'>{t('脚本')}</th>
                   </tr>
                 </thead>
                 <tbody className='divide-y divide-(--border-soft)'>
@@ -74,21 +79,21 @@ function SlotsCard() {
                         </Link>
                       </td>
                       <td className='py-2.5 pr-3 text-(--foreground)'>
-                        {slot.title}
+                        {t(slot.title)}
                       </td>
                       <td className='py-2.5 pr-3'>
                         <Badge
                           tone={statusTone(slot.status)}
                           {...tm('ADM.slot-status-badge')}
                         >
-                          {slot.status}
+                          {t(slot.status)}
                         </Badge>
                       </td>
                       <td
                         {...tm('ADM.slot-script-sha')}
                         className='py-2.5 font-mono text-xs text-(--foreground-muted)'
                       >
-                        {slot.scriptSHA.slice(0, 12)}
+                        {t(slot.scriptSHA.slice(0, 12))}
                       </td>
                     </tr>
                   ))}
@@ -102,6 +107,8 @@ function SlotsCard() {
 }
 
 function RegistrationCodeCard() {
+  const t = useTranslate()
+
   const [code, setCode] = useState('')
   const [uses, setUses] = useState('10')
   const [status, setStatus] = useState<string | null>(null)
@@ -123,10 +130,12 @@ function RegistrationCodeCard() {
   return (
     <Card {...tm('ADM.registration-code-card')}>
       <CardContent className='space-y-3 pt-5'>
-        <h2 className='text-sm font-semibold text-(--foreground)'>注册码</h2>
+        <h2 className='text-sm font-semibold text-(--foreground)'>
+          {t('注册码')}
+        </h2>
         <form className='flex flex-wrap items-end gap-3' onSubmit={submit}>
           <label className='space-y-1.5 text-sm text-(--foreground-subtle)'>
-            <span className='block'>注册码</span>
+            <span className='block'>{t('注册码')}</span>
             <Input
               {...tm('ADM.registration-code-input')}
               value={code}
@@ -134,7 +143,7 @@ function RegistrationCodeCard() {
             />
           </label>
           <label className='space-y-1.5 text-sm text-(--foreground-subtle)'>
-            <span className='block'>可用次数</span>
+            <span className='block'>{t('可用次数')}</span>
             <Input
               {...tm('ADM.registration-code-uses-input')}
               className='w-28'
@@ -148,7 +157,7 @@ function RegistrationCodeCard() {
             disabled={!code.trim()}
             {...tm('ADM.registration-code-create-button')}
           >
-            创建
+            {t('创建')}
           </Button>
         </form>
         {status
@@ -157,7 +166,7 @@ function RegistrationCodeCard() {
               {...tm('ADM.registration-code-notice')}
               className='ph-no-capture text-sm text-(--success)'
             >
-              {status}
+              {t(status)}
             </p>
           )
           : null}
@@ -167,7 +176,7 @@ function RegistrationCodeCard() {
               {...tm('ADM.registration-code-error')}
               className='text-sm text-(--accent)'
             >
-              {error}
+              {t(error)}
             </p>
           )
           : null}
@@ -177,6 +186,8 @@ function RegistrationCodeCard() {
 }
 
 export function AdminPage() {
+  const t = useTranslate()
+
   const { elevated } = useAuth()
 
   return (
@@ -185,22 +196,22 @@ export function AdminPage() {
         {...tm('ADM.page-title')}
         className='text-2xl font-black tracking-tight text-(--foreground)'
       >
-        管理面板
+        {t('管理面板')}
       </h1>
 
       {!elevated
         ? (
           <Card {...tm('ADM.elevation-notice')}>
             <CardContent className='pt-5 text-sm text-(--foreground-subtle)'>
-              管理操作需要先提权。前往{' '}
+              {t('管理操作需要先提权。前往')}{' '}
               <Link
                 {...tm('ADM.elevation-settings-link')}
                 to='/settings'
                 className='text-(--accent)'
               >
-                账户设置
+                {t('账户设置')}
               </Link>{' '}
-              输入 TOTP 验证码。
+              {t('输入 TOTP 验证码。')}
             </CardContent>
           </Card>
         )

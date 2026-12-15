@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import {
   OutputBody,
   OutputBoundary,
@@ -25,6 +26,8 @@ function Speaker({
   speechNumber?: number
   live: boolean
 }) {
+  const t = useTranslate()
+
   const isSide = speakerSide(labels, speaker) != null
   const isDiaochan = labels.module?.slotID === 'fengyiting-real' &&
     speaker === 'diaochan'
@@ -35,14 +38,14 @@ function Speaker({
     >
       <RolePortrait labels={labels} speaker={speaker} generating={live} />
       <span className='font-semibold text-(--foreground-subtle)'>
-        {speakerName(labels, speaker)}
+        {t(speakerName(labels, speaker))}
       </span>
       {isSide || isDiaochan ? null : (
         <span
           {...tm('FA.narrator-badge')}
           className='rounded-full bg-[rgba(251,191,36,0.14)] px-2 py-0.5 text-[10px] font-semibold text-(--warning)'
         >
-          旁白角色
+          {t('旁白角色')}
         </span>
       )}
       {speechNumber != null && (
@@ -55,7 +58,7 @@ function Speaker({
             className='inline-flex items-center gap-1 text-(--accent)'
           >
             <span className='h-1.5 w-1.5 animate-pulse rounded-full bg-(--accent)' />
-            正在发言
+            {t('正在发言')}
           </span>
         )
         : null}
@@ -129,6 +132,8 @@ export function LiveDialogueRow({
   showReasoning: boolean
   speechNumber?: number
 }) {
+  const t = useTranslate()
+
   const buffering = useEmotionBuffering()
   const text = buffering
     ? ''
@@ -161,7 +166,7 @@ export function LiveDialogueRow({
               {...tm('FA.live-placeholder')}
               className='text-sm text-(--foreground-muted)'
             >
-              {bubble.reasoning ? '正在斟酌措辞…' : '正在思考…'}
+              {t(bubble.reasoning ? '正在斟酌措辞…' : '正在思考…')}
             </p>
           )}
         {showReasoning

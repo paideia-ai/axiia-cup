@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
@@ -13,6 +14,8 @@ import { authUrl } from '../lib/auth-url'
 import { tm } from '../testmode/mark'
 
 export function LoginPage() {
+  const t = useTranslate()
+
   const navigate = useNavigate()
   const location = useLocation()
   const { login } = useAuth()
@@ -46,14 +49,14 @@ export function LoginPage() {
             className='flex justify-center text-3xl font-black tracking-tight text-(--foreground)'
             {...tm('B.page-title')}
           >
-            登录
+            {t('登录')}
           </h1>
           <Card {...tm('B.auth-card')}>
             <CardContent className='pt-5'>
               <Tabs defaultValue='email'>
                 <TabsList className='mb-4'>
-                  <TabsTrigger value='phone'>手机号</TabsTrigger>
-                  <TabsTrigger value='email'>邮箱</TabsTrigger>
+                  <TabsTrigger value='phone'>{t('手机号')}</TabsTrigger>
+                  <TabsTrigger value='email'>{t('邮箱')}</TabsTrigger>
                 </TabsList>
                 <TabsContent value='phone'>
                   <PhoneAuthForm
@@ -68,7 +71,7 @@ export function LoginPage() {
                     {...tm('B.form')}
                   >
                     <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-                      <span>邮箱</span>
+                      <span>{t('邮箱')}</span>
                       <Input
                         autoComplete='email'
                         name='email'
@@ -80,7 +83,7 @@ export function LoginPage() {
                       />
                     </label>
                     <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-                      <span>密码</span>
+                      <span>{t('密码')}</span>
                       <Input
                         autoComplete='current-password'
                         name='password'
@@ -97,7 +100,7 @@ export function LoginPage() {
                           className='text-sm text-(--accent)'
                           {...tm('B.error')}
                         >
-                          {error}
+                          {t(error)}
                         </p>
                       )
                       : null}
@@ -108,7 +111,7 @@ export function LoginPage() {
                       data-track='login-submit'
                       {...tm('B.submit-button')}
                     >
-                      {isSubmitting ? '登录中…' : '登录'}
+                      {t(isSubmitting ? '登录中…' : '登录')}
                     </Button>
                   </form>
                 </TabsContent>
@@ -116,13 +119,13 @@ export function LoginPage() {
             </CardContent>
           </Card>
           <p className='text-center text-sm text-(--foreground-muted)'>
-            还没有账户？{' '}
+            {t('还没有账户？')}{' '}
             <Link
               to={authUrl('/register', location.search)}
               className='text-(--accent)'
               {...tm('B.register-link')}
             >
-              去注册
+              {t('去注册')}
             </Link>
           </p>
         </div>

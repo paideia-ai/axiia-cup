@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Popover } from '@base-ui-components/react/popover'
 import { StickyNote, X } from 'lucide-react'
 import { useId } from 'react'
@@ -11,14 +12,16 @@ export function VersionNote({
   value: string
   onChange: (value: string) => void
 }) {
+  const t = useTranslate()
+
   const inputID = useId()
   const hasNote = value.trim() !== ''
 
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label='版本备注'
-        title={hasNote ? `版本备注：${value}` : '版本备注（可选）'}
+        aria-label={t('版本备注')}
+        title={t(hasNote ? `版本备注：${value}` : '版本备注（可选）')}
         className='relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-(--foreground-muted) transition hover:bg-white/4 hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-(--accent) md:h-10 md:w-10'
       >
         <StickyNote aria-hidden='true' className='h-4 w-4' />
@@ -45,23 +48,23 @@ export function VersionNote({
           >
             <div className='mb-2 flex items-center justify-between gap-3'>
               <Popover.Title className='text-xs font-medium'>
-                版本备注
+                {t('版本备注')}
               </Popover.Title>
               <Popover.Close
-                aria-label='关闭备注'
+                aria-label={t('关闭备注')}
                 className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-(--foreground-subtle) transition hover:bg-white/4 hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-(--accent) md:h-8 md:w-8'
               >
                 <X aria-hidden='true' className='h-4 w-4' />
               </Popover.Close>
             </div>
             <label htmlFor={inputID} className='sr-only'>
-              版本备注（可选）
+              {t('版本备注（可选）')}
             </label>
             <Input
               id={inputID}
               value={value}
               maxLength={60}
-              placeholder='简短记下这一版的变化'
+              placeholder={t('简短记下这一版的变化')}
               onChange={(event) => onChange(event.target.value)}
             />
           </Popover.Popup>

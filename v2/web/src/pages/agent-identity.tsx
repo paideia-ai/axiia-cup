@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { useMatchVersionFocus } from '../lib/use-match-version-focus'
 import { versionIDLabel } from '../lib/version-label'
 import { currentRoleIdentity, hasSelectableRoles } from '../lib/role-identity'
@@ -12,6 +13,8 @@ import { agentQuery } from '../lib/navigation-queries'
 import { usePageQuery } from '../lib/use-page-query'
 
 export function AgentIdentityPage() {
+  const t = useTranslate()
+
   const { agentId = '' } = useParams()
   const [params] = useSearchParams()
   const id = positiveID(agentId)
@@ -51,8 +54,8 @@ export function AgentIdentityPage() {
       {profile.error || !id
         ? (
           <div className='space-y-3'>
-            <p role='alert'>暂时无法加载这个智能体。</p>
-            <Button onClick={profile.reload}>重试</Button>
+            <p role='alert'>{t('暂时无法加载这个智能体。')}</p>
+            <Button onClick={profile.reload}>{t('重试')}</Button>
           </div>
         )
         : !agent
@@ -65,60 +68,69 @@ export function AgentIdentityPage() {
                 className='ph-no-capture wrap-anywhere text-2xl font-bold text-(--foreground)'
               >
                 {agent.name
-                  ? `${roleName}「${agent.name}」`
-                  : `${roleName} #${agent.agentID}`}
+                  ? t('{0}「{1}」', t(roleName), agent.name)
+                  : `${t(roleName)} #${agent.agentID}`}
               </h1>
               <p
                 {...tm('EA.public-owner-line')}
                 className='ph-no-capture text-sm text-(--foreground-subtle)'
               >
-                {agent.ownerName} · {agent.scenarioTitle}
+                {agent.ownerName} · {t(agent.scenarioTitle)}
               </p>
               <p
                 {...tm('EA.public-owner-only-hint')}
                 className='text-xs text-(--foreground-muted)'
               >
-                提示词仅主人可见。
+                {t('提示词仅主人可见。')}
               </p>
             </header>
             {ladder && (
               <section
-                aria-label='天梯战绩'
+                aria-label={t('天梯战绩')}
                 className='flex flex-wrap items-center justify-between gap-4 rounded-xl border border-(--border-soft) bg-(--surface) px-5 py-5'
               >
                 <div className='space-y-2'>
                   <h2 className='text-base font-semibold text-(--foreground)'>
-                    天梯胜率
+                    {t('天梯胜率')}
                   </h2>
                   <p className='text-xs text-(--foreground-subtle)'>
-                    该智能体跨版本累计
+                    {t('该智能体跨版本累计')}
                   </p>
                   <p className='text-xs text-(--foreground-subtle)'>
-                    {ladderGames} 场 · {ladder.wins} 胜 · {ladder.losses} 负 ·
-                    {' '}
-                    {ladder.draws} 平
+                    {t(
+                      '{0} 场 · {1} 胜 · {2} 负 · {3} 平',
+                      ladderGames,
+                      ladder.wins,
+                      ladder.losses,
+                      ladder.draws,
+                    )}
                   </p>
                 </div>
                 <p className='text-3xl font-semibold tabular-nums text-(--foreground)'>
-                  {ladderGames
-                    ? `${(ladder.wins / ladderGames * 100).toFixed(1)}%`
-                    : '—'}
+                  {t(
+                    ladderGames
+                      ? `${(ladder.wins / ladderGames * 100).toFixed(1)}%`
+                      : '—',
+                  )}
                 </p>
               </section>
             )}
             {versionID && !versions.some((v) => v.id === versionID) && (
               <p role='status' className='text-sm text-(--foreground-subtle)'>
-                版本 {versionIDLabel(versionID)} 暂不可用。
+                {t('版本 {0} 暂不可用。', versionIDLabel(versionID))}
               </p>
             )}
-            <section aria-label='逐版本战绩' {...tm('EA.public-record-card')}>
+            <section
+              aria-label={t('逐版本战绩')}
+              {...tm('EA.public-record-card')}
+            >
               <div className='space-y-3' {...tm('EA.public-version-list')}>
                 {versions.length === 0 && (
                   <p
                     {...tm('EA.public-record-empty')}
                     className='text-sm text-(--foreground-subtle)'
                   >
-                    尚未保存版本。
+                    {t('尚未保存版本。')}
                   </p>
                 )}
                 {versions.map((version) => (

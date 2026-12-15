@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { type ReactNode, useId, useState } from 'react'
 import './transcript-tabs.css'
 
@@ -11,6 +12,8 @@ export function TranscriptTabs(
     onValueChange?: (value: number) => void
   },
 ) {
+  const t = useTranslate()
+
   const id = useId()
   const [selected, setSelected] = useState<number | null>(null)
   const active = value ?? selected ?? (streaming ? reached : 0)
@@ -22,12 +25,12 @@ export function TranscriptTabs(
   return (
     <section
       className='transcript-tabs-region space-y-5'
-      aria-label='对局对话记录'
+      aria-label={t('对局对话记录')}
     >
       <div
         className='transcript-stage-tabs'
         role='tablist'
-        aria-label='对局阶段'
+        aria-label={t('对局阶段')}
       >
         {labels.map((label, index) => (
           <button
@@ -55,7 +58,7 @@ export function TranscriptTabs(
               document.getElementById(`${id}-tab-${next}`)?.focus()
             }}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -66,7 +69,7 @@ export function TranscriptTabs(
             className='text-xs text-(--foreground-subtle) underline'
             onClick={() => setSelected(null)}
           >
-            跟随当前阶段
+            {t('跟随当前阶段')}
           </button>
         )
         : null}

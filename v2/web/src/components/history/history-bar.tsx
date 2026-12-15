@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { Clock3, Minus, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { MatchSummary } from '../../api/types'
@@ -17,6 +18,8 @@ export function HistoryBar({ match: m, roles }: {
   match: MatchSummary
   roles: RoleNames | null
 }) {
+  const t = useTranslate()
+
   const sides = ['a', 'b'] as const
   const nameOf = (side: 'a' | 'b') =>
     roleIdentity({
@@ -43,30 +46,35 @@ export function HistoryBar({ match: m, roles }: {
         to={`/matches/${m.id}`}
         className='hbr-meta'
         {...tm('L.match-card')}
-        aria-label={`对战 #${m.id}，${m.scenarioTitle}，${result.label}`}
+        aria-label={t(
+          '对战 #{0}，{1}，{2}',
+          m.id,
+          t(m.scenarioTitle),
+          t(result.label),
+        )}
       >
         {m.viewed === false && (
           <span
             className='history-unread-marker'
             role='img'
-            aria-label='没有看过此对局'
-            title='没有看过此对局'
+            aria-label={t('没有看过此对局')}
+            title={t('没有看过此对局')}
           />
         )}
         <span className='hbr-number' {...tm('L.match-id')}>
-          对战 #{m.id}
+          {t('对战 #{0}', m.id)}
           {m.challengeLeg != null && (
             <span className='hbr-leg' {...tm('L.challenge-leg')}>
-              约战{m.challengeLeg === 1 ? '①' : '②'}
+              {t('约战{0}', m.challengeLeg === 1 ? '①' : '②')}
             </span>
           )}
         </span>
         <span
           className='hbr-scene'
-          title={`${m.scenarioTitle} · ${m.kind.toUpperCase()}`}
+          title={`${t(m.scenarioTitle)} · ${m.kind.toUpperCase()}`}
           {...tm('L.match-meta')}
         >
-          <span>{m.scenarioTitle}</span>
+          <span>{t(m.scenarioTitle)}</span>
           <span className='hbr-kind'>{m.kind.toUpperCase()}</span>
         </span>
       </Link>
@@ -77,15 +85,19 @@ export function HistoryBar({ match: m, roles }: {
           const outcome = result.winner
             ? result.winner === side ? 'win' : 'loss'
             : undefined
-          const name = participantName(p)
+          const name = p?.agentID != null
+            ? participantName(p)
+            : t(participantName(p))
           const info = p?.agentID != null && !p.isMine
-            ? `${p.ownerDisplayName || '其他玩家'} · ${name}`
+            ? `${p.ownerDisplayName || t('其他玩家')} · ${name}`
             : p?.presetKey
             ? `NPC · ${name}`
             : name
-          const title = `${names[side]} · ${
-            p?.isMine ? '我的智能体 · ' : ''
-          }${info}${outcome ? outcome === 'win' ? ' · 胜' : ' · 负' : ''}`
+          const title = `${t(names[side])} · ${
+            p?.isMine ? t('我的智能体') + ' · ' : ''
+          }${info}${
+            outcome ? outcome === 'win' ? ' · ' + t('胜') : ' · ' + t('负') : ''
+          }`
           const portrait = rolePortrait(labels, side)
           const content = (
             <>
@@ -101,14 +113,14 @@ export function HistoryBar({ match: m, roles }: {
                     />
                   )
                   : <UserRound aria-hidden='true' />}
-                {p?.isMine && <span className='hbr-you'>你</span>}
+                {p?.isMine && <span className='hbr-you'>{t('你')}</span>}
               </span>
               <span className='hbr-info'>
                 <span className='hbr-name'>
-                  <strong>{names[side]}</strong>
+                  <strong>{t(names[side])}</strong>
                   {outcome && (
                     <span className='hbr-side-result'>
-                      {outcome === 'win' ? '胜' : '负'}
+                      {t(outcome === 'win' ? '胜' : '负')}
                     </span>
                   )}
                 </span>
@@ -149,20 +161,20 @@ export function HistoryBar({ match: m, roles }: {
         data-tone={result.tone}
         {...tm('L.status-badge')}
       >
-        <strong title={result.label}>
+        <strong title={t(result.label)}>
           {Icon && <Icon aria-hidden='true' />}
           {result.role
             ? (
               <span className='hbr-result-copy'>
-                {result.personal && <span>你（</span>}
-                <span className='hbr-result-role'>{result.role}</span>
+                {result.personal && <span>{t('你（')}</span>}
+                <span className='hbr-result-role'>{t(result.role)}</span>
                 <span>
-                  {result.personal ? '） ' : ' '}
-                  {result.tone === 'loss' ? '负' : '胜'}
+                  {result.personal ? t('）') + ' ' : ' '}
+                  {t(result.tone === 'loss' ? '负' : '胜')}
                 </span>
               </span>
             )
-            : result.label}
+            : t(result.label)}
         </strong>
       </div>
     </div>

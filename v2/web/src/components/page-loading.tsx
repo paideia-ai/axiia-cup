@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import type { HTMLAttributes } from 'react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useIsFetching } from '@tanstack/react-query'
@@ -15,6 +16,8 @@ export function PageLoading(
     variant?: 'cards' | 'list' | 'detail'
   },
 ) {
+  const t = useTranslate()
+
   // Wait for actual page content, but never hold cached content for a refresh.
   useScrollPending(true)
   const [visible, setVisible] = useState(false)
@@ -27,10 +30,10 @@ export function PageLoading(
       {...props}
       className={`page-loading page-loading--${variant}`}
       role='status'
-      aria-label='正在加载内容'
+      aria-label={t('正在加载内容')}
       data-visible={visible || undefined}
     >
-      <span className='sr-only'>加载中…</span>
+      <span className='sr-only'>{t('加载中…')}</span>
       <div className='page-loading-shapes' aria-hidden='true'>
         {Array.from({
           length: variant === 'cards' ? 4 : variant === 'detail' ? 2 : 5,
@@ -64,6 +67,8 @@ const failureSnapshot = () =>
   failedRefreshes().map((query) => query.queryHash).sort().join('|')
 
 export function NavigationActivity() {
+  const t = useTranslate()
+
   const fetchingCount = useIsFetching({ type: 'active' }, navigationCache)
   const fetching = fetchingCount > 0
   const failures = useSyncExternalStore(
@@ -86,12 +91,12 @@ export function NavigationActivity() {
         <div
           className='navigation-activity'
           role='progressbar'
-          aria-label='正在更新内容'
+          aria-label={t('正在更新内容')}
         />
       )}
       {failures && (
         <div className='navigation-refresh-error' role='status'>
-          更新暂时失败，当前显示上次内容。
+          {t('更新暂时失败，当前显示上次内容。')}
           <button
             type='button'
             onClick={() => {
@@ -103,7 +108,7 @@ export function NavigationActivity() {
               }
             }}
           >
-            重试
+            {t('重试')}
           </button>
         </div>
       )}

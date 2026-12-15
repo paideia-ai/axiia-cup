@@ -251,6 +251,61 @@ async function fixtures(page: Page, options: FixtureOptions = {}) {
   return { ensures, unexpected, errors }
 }
 
+test.describe('language selection in the shipped app', () => {
+  test.use({ locale: 'en-GB' })
+
+  test('the browser default yields to a saved choice, including in other tabs', async ({ page, context }) => {
+    const { errors, unexpected } = await fixtures(page, { guest: true })
+    const path = '/login?returnTo=%2Fscenarios#email'
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    const credit = page.getByText('Translated by Gemini 4 Neon')
+    await expect(credit).toBeVisible()
+    const email = page.locator('input[type=email]')
+    await email.fill('reader@example.test')
+    await page.getByRole('button', { name: '中文' }).press('Enter')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+    await expect(page.getByRole('heading', { name: '登录' })).toBeVisible()
+    await expect(credit).toBeHidden()
+    await expect(email).toHaveValue('reader@example.test')
+    await expect(page).toHaveURL(path)
+    const other = await context.newPage()
+    await other.goto('/login')
+    await expect(other.getByRole('heading', { name: '登录' })).toBeVisible()
+    await other.getByRole('button', { name: 'English' }).click()
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    await expect(email).toHaveValue('reader@example.test')
+    await expect(page).toHaveURL(path)
+    expect(errors).toEqual([])
+    expect(unexpected).toEqual([])
+  })
+
+  test('a switch preserves the editor, draft payload and URL', async ({ page, context }) => {
+    const { errors, unexpected } = await fixtures(page)
+    const writes: string[] = []
+    await context.route('**/v1/agents/101/mutate', (route) => {
+      const { field, value } = route.request().postDataJSON()
+      if (field === 'prompt') writes.push(value)
+      return route.fulfill({ json: { ok: true } })
+    })
+    const path = '/agents/101/build?from=editor#draft'
+    await page.goto(path)
+    const draft = '商鞅变法 · 朝堂辩法\nMy own {0} draft'
+    await page.getByLabel('Strategy prompt').fill(draft)
+    const original = await page.locator('#prompt-input').elementHandle()
+    await page.getByRole('button', { name: '中文' }).click()
+    await expect(page.getByLabel('策略提示词')).toHaveValue(draft)
+    await page.getByRole('button', { name: 'English' }).click()
+    await expect(page.getByLabel('Strategy prompt')).toHaveValue(draft)
+    expect(await original.evaluate((el) => el.isConnected)).toBe(true)
+    await expect(page).toHaveURL(path)
+    await expect.poll(() => writes).toEqual([draft])
+    expect(errors).toEqual([])
+    expect(unexpected).toEqual([])
+  })
+})
+
 async function openPanel(page: Page, tab: 'pvp' | 'hotseat') {
   await page.getByRole('button', { name: '用 v2 出战' }).click()
   await page.getByRole('tab', {

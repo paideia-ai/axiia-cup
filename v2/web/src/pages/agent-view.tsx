@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { useMatchVersionFocus } from '../lib/use-match-version-focus'
 import { positiveID } from '../lib/identity-links'
 import { currentRoleIdentity } from '../lib/role-identity'
@@ -74,10 +75,6 @@ import {
 
 const AGENT_NAME_LIMIT = 30
 
-function displayName(sideName: string, agentID: number, name?: string | null) {
-  return name ? `${sideName}「${name}」` : `${sideName} #${agentID}`
-}
-
 // 自己的主页管理版本；其他玩家的入口转到独立身份页。
 export function AgentViewPage() {
   const { agentId = '' } = useParams()
@@ -85,6 +82,15 @@ export function AgentViewPage() {
 }
 
 function AgentView({ agentID }: { agentID: number }) {
+  const t = useTranslate()
+
+  function displayName(
+    sideName: string,
+    agentID: number,
+    name?: string | null,
+  ) {
+    return name ? t('{0}「{1}」', sideName, name) : `${sideName} #${agentID}`
+  }
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -428,7 +434,7 @@ function AgentView({ agentID }: { agentID: number }) {
         navigate('/my-agents', {
           replace: true,
           state: {
-            archivedAgentName: displayName(sideName, agentID, currentName),
+            archivedAgentName: displayName(t(sideName), agentID, currentName),
           },
         })
       }
@@ -452,14 +458,18 @@ function AgentView({ agentID }: { agentID: number }) {
   return (
     <div className='space-y-6'>
       {error
-        ? <p className='text-sm text-(--accent)' {...tm('EA.error')}>{error}</p>
+        ? (
+          <p className='text-sm text-(--accent)' {...tm('EA.error')}>
+            {t(error)}
+          </p>
+        )
         : !data
         ? <PageLoading variant='detail' {...tm('EA.loading')} />
         : (
           <>
             <header {...tm('EA.page-header')}>
               <p className='mb-2 text-xs text-(--foreground-subtle)'>
-                智能体主页
+                {t('智能体主页')}
               </p>
               <div className='flex items-start gap-2'>
                 {renaming
@@ -488,7 +498,7 @@ function AgentView({ agentID }: { agentID: number }) {
                       }}
                     >
                       <label htmlFor='inline-agent-name' className='sr-only'>
-                        智能体名称
+                        {t('智能体名称')}
                       </label>
                       <Input
                         id='inline-agent-name'
@@ -497,7 +507,7 @@ function AgentView({ agentID }: { agentID: number }) {
                         aria-invalid={nameTooLong || !!renameError}
                         aria-describedby='inline-agent-name-help'
                         className='h-11 min-w-0 flex-1 text-lg font-semibold'
-                        placeholder='智能体名称（可选）'
+                        placeholder={t('智能体名称（可选）')}
                         onCompositionStart={() => {
                           renameComposingRef.current = true
                         }}
@@ -514,8 +524,8 @@ function AgentView({ agentID }: { agentID: number }) {
                         variant='ghost'
                         size='sm'
                         className='h-11 w-11 shrink-0 cursor-pointer p-0 md:h-9 md:w-9'
-                        aria-label='保存名称'
-                        title='保存名称（Enter）'
+                        aria-label={t('保存名称')}
+                        title={t('保存名称（Enter）')}
                         disabled={renameBusy || nameTooLong}
                       >
                         <Check aria-hidden='true' className='h-4 w-4' />
@@ -525,8 +535,8 @@ function AgentView({ agentID }: { agentID: number }) {
                         variant='ghost'
                         size='sm'
                         className='h-11 w-11 shrink-0 cursor-pointer p-0 md:h-9 md:w-9'
-                        aria-label='取消重命名'
-                        title='取消（Esc）'
+                        aria-label={t('取消重命名')}
+                        title={t('取消（Esc）')}
                         disabled={renameBusy}
                         onClick={() => setRenaming(false)}
                       >
@@ -541,10 +551,12 @@ function AgentView({ agentID }: { agentID: number }) {
                         }`}
                         role={renameError ? 'alert' : undefined}
                       >
-                        {renameError ??
-                          (nameTooLong
-                            ? `名字最多 ${AGENT_NAME_LIMIT} 字`
-                            : `${nameLength}/${AGENT_NAME_LIMIT}`)}
+                        {t(
+                          renameError ??
+                            (nameTooLong
+                              ? `名字最多 ${AGENT_NAME_LIMIT} 字`
+                              : `${nameLength}/${AGENT_NAME_LIMIT}`),
+                        )}
                       </span>
                     </form>
                   )
@@ -555,7 +567,7 @@ function AgentView({ agentID }: { agentID: number }) {
                       className='ph-no-capture min-w-0 wrap-anywhere text-2xl font-black tracking-tight text-(--foreground) outline-none'
                       {...tm('EA.page-title')}
                     >
-                      {displayName(sideName, agentID, currentName)}
+                      {displayName(t(sideName), agentID, currentName)}
                     </h1>
                   )}
 
@@ -563,8 +575,8 @@ function AgentView({ agentID }: { agentID: number }) {
                   <Menu.Trigger
                     ref={menuTriggerRef}
                     hidden={renaming}
-                    aria-label='智能体更多操作'
-                    title='更多操作'
+                    aria-label={t('智能体更多操作')}
+                    title={t('更多操作')}
                     className='flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-(--foreground-subtle) transition hover:bg-white/4 hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-(--accent) md:h-9 md:w-9'
                     {...tm('EA.identity-menu')}
                   >
@@ -591,7 +603,7 @@ function AgentView({ agentID }: { agentID: number }) {
                             className={dropdownItemClassName}
                           >
                             <Pencil aria-hidden='true' className='h-4 w-4' />
-                            重命名
+                            {t('重命名')}
                           </Menu.Item>
                           <div
                             role='separator'
@@ -632,13 +644,15 @@ function AgentView({ agentID }: { agentID: number }) {
                                   className='h-4 w-4'
                                 />
                               )}
-                            {archiveBusy
-                              ? '处理中…'
-                              : isArchived
-                              ? '恢复智能体'
-                              : canDelete
-                              ? '删除智能体'
-                              : '归档智能体'}
+                            {t(
+                              archiveBusy
+                                ? '处理中…'
+                                : isArchived
+                                ? '恢复智能体'
+                                : canDelete
+                                ? '删除智能体'
+                                : '归档智能体',
+                            )}
                           </Menu.Item>
                         </div>
                       </Menu.Popup>
@@ -655,9 +669,9 @@ function AgentView({ agentID }: { agentID: number }) {
                   className='text-(--foreground) hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-(--accent)'
                   {...tm('EA.scenario-link')}
                 >
-                  {data.scenario.summary.title}
+                  {t(data.scenario.summary.title)}
                 </Link>{' '}
-                · {data.versions.length} 个版本 ·{' '}
+                {t('· {0} 个版本 ·', data.versions.length)}{' '}
                 <span
                   className='font-mono text-xs text-(--foreground-muted)'
                   {...tm('EA.agent-id')}
@@ -670,12 +684,12 @@ function AgentView({ agentID }: { agentID: number }) {
             {isArchived && (
               <p className='flex items-center gap-2 text-sm text-(--foreground-subtle)'>
                 <Archive aria-hidden='true' className='h-4 w-4' />
-                此智能体已归档。
+                {t('此智能体已归档。')}
                 <Link
                   to='/settings/archived-agents'
                   className='underline underline-offset-4'
                 >
-                  查看归档
+                  {t('查看归档')}
                 </Link>
               </p>
             )}
@@ -687,7 +701,7 @@ function AgentView({ agentID }: { agentID: number }) {
                   className='text-sm text-(--accent)'
                   {...tm('EA.action-error')}
                 >
-                  {actionError}
+                  {t(actionError)}
                 </p>
               )
               : null}
@@ -698,7 +712,7 @@ function AgentView({ agentID }: { agentID: number }) {
                   className='text-sm text-(--accent)'
                   {...tm('EA.express-error')}
                 >
-                  {expressError}
+                  {t(expressError)}
                 </p>
               )
               : null}
@@ -709,14 +723,16 @@ function AgentView({ agentID }: { agentID: number }) {
                   className='rounded-md border border-(--border-soft) bg-white/2 px-3 py-2 text-xs text-(--foreground-subtle)'
                   {...tm('EA.entry-notice')}
                 >
-                  ★参赛版本仍是{' '}
-                  {versionTag(entryVersion, sorted)}；新版本不会自动参赛。
+                  {t(
+                    '★参赛版本仍是 {0}；新版本不会自动参赛。',
+                    versionTag(entryVersion, sorted),
+                  )}
                 </p>
               )
               : null}
 
             <nav
-              aria-label='同角色智能体'
+              aria-label={t('同角色智能体')}
               className='flex min-w-0 flex-wrap items-center gap-2'
               {...tm('EA.sibling-pills')}
             >
@@ -743,14 +759,16 @@ function AgentView({ agentID }: { agentID: number }) {
                     >
                       <span className='ph-no-capture'>
                         {displayName(
-                          active ? sideName : currentRoleIdentity({
-                            scenarioID: data.draft.scenarioID,
-                            side: data.draft.side,
-                            role: sibling.role,
-                            fallback: data.draft.side === 'a'
-                              ? data.scenario.summary.sideAName
-                              : data.scenario.summary.sideBName,
-                          }).name,
+                          t(
+                            active ? sideName : currentRoleIdentity({
+                              scenarioID: data.draft.scenarioID,
+                              side: data.draft.side,
+                              role: sibling.role,
+                              fallback: data.draft.side === 'a'
+                                ? data.scenario.summary.sideAName
+                                : data.scenario.summary.sideBName,
+                            }).name,
+                          ),
                           sibling.agentID,
                           siblingName,
                         )}
@@ -817,8 +835,8 @@ function AgentView({ agentID }: { agentID: number }) {
                     size='sm'
                     variant='ghost'
                     className='h-11 w-11 shrink-0 cursor-pointer p-0 text-white md:h-8 md:w-8'
-                    aria-label='新建版本'
-                    title='新建版本'
+                    aria-label={t('新建版本')}
+                    title={t('新建版本')}
                     {...tm('EA.edit-button')}
                   >
                     <OnboardingGlow active={sorted.length === 0 && !isArchived}>
@@ -837,7 +855,7 @@ function AgentView({ agentID }: { agentID: number }) {
                   {...tm('EA.version-empty')}
                 >
                   <p className='text-sm font-medium text-(--foreground)'>
-                    还没有保存过版本
+                    {t('还没有保存过版本')}
                   </p>
                 </div>
               }
@@ -861,7 +879,7 @@ function AgentView({ agentID }: { agentID: number }) {
                     aria-hidden='true'
                     className='h-4 w-4 text-(--success)'
                   />
-                  已设置用此版本参赛
+                  {t('已设置用此版本参赛')}
                 </div>
               )
               : null}
@@ -869,7 +887,7 @@ function AgentView({ agentID }: { agentID: number }) {
             {deleteOpen
               ? (
                 <Modal
-                  title='删除智能体'
+                  title={t('删除智能体')}
                   marker={tm('EA.delete-dialog')['data-tm']}
                   returnFocus={menuTriggerRef.current}
                   onClose={() => {
@@ -877,14 +895,16 @@ function AgentView({ agentID }: { agentID: number }) {
                   }}
                 >
                   <p className='text-sm text-(--foreground-subtle)'>
-                    删除<span className='ph-no-capture'>
-                      {displayName(sideName, agentID, currentName)}
-                    </span>？此智能体还没有保存的版本；草稿也会一并删除。
+                    {t('删除')}
+                    <span className='ph-no-capture'>
+                      {displayName(t(sideName), agentID, currentName)}
+                    </span>
+                    {t('？此智能体还没有保存的版本；草稿也会一并删除。')}
                   </p>
                   {deleteError
                     ? (
                       <p role='alert' className='text-sm text-(--accent)'>
-                        {deleteError}
+                        {t(deleteError)}
                       </p>
                     )
                     : null}
@@ -895,14 +915,14 @@ function AgentView({ agentID }: { agentID: number }) {
                       disabled={deleteBusy}
                       onClick={() => setDeleteOpen(false)}
                     >
-                      取消
+                      {t('取消')}
                     </Button>
                     <Button
                       className='h-11 cursor-pointer md:h-10'
                       disabled={deleteBusy}
                       onClick={() => void removeAgent()}
                     >
-                      {deleteBusy ? '删除中…' : '确认删除'}
+                      {t(deleteBusy ? '删除中…' : '确认删除')}
                     </Button>
                   </div>
                 </Modal>
@@ -941,6 +961,8 @@ function VersionCompare({
   agentID: number
   versions: AgentVersionDTO[]
 }) {
+  const t = useTranslate()
+
   const { data: modelList } = usePageQuery(modelsQuery())
   const modelLabels = new Map(
     modelList?.models?.map((model) => [model.id, model.label]),
@@ -996,13 +1018,13 @@ function VersionCompare({
         {...tm('EA.diff-section')}
       >
         <h2 className='text-sm font-medium text-(--foreground-subtle)'>
-          版本对比
+          {t('版本对比')}
         </h2>
         <p
           className='text-xs text-(--foreground-muted)'
           {...tm('EA.diff-hint')}
         >
-          再保存一个版本即可对比两版策略。
+          {t('再保存一个版本即可对比两版策略。')}
         </p>
       </section>
     )
@@ -1010,7 +1032,7 @@ function VersionCompare({
 
   return (
     <section
-      aria-label='版本对比'
+      aria-label={t('版本对比')}
       className='space-y-3 border-t border-(--border-soft) pt-4'
       {...tm('EA.diff-section')}
     >
@@ -1032,13 +1054,13 @@ function VersionCompare({
                 open ? '' : '-rotate-90'
               }`}
             />
-            版本对比
+            {t('版本对比')}
           </Button>
         </h2>
 
         <div {...tm('EA.diff-base-select')}>
           <VersionPicker
-            label='选择基准版本'
+            label={t('选择基准版本')}
             value={baseID}
             otherID={headID}
             versions={sorted}
@@ -1057,7 +1079,7 @@ function VersionCompare({
 
         <div {...tm('EA.diff-head-select')}>
           <VersionPicker
-            label='选择对比版本'
+            label={t('选择对比版本')}
             value={headID}
             otherID={baseID}
             versions={sorted}
@@ -1080,7 +1102,7 @@ function VersionCompare({
                     role='status'
                     className='text-xs text-(--foreground-muted)'
                   >
-                    对比中…
+                    {t('对比中…')}
                   </p>
                 )
                 : null}
@@ -1091,7 +1113,7 @@ function VersionCompare({
                     className='text-sm text-(--accent)'
                     {...tm('EA.diff-error')}
                   >
-                    {diffError}
+                    {t(diffError)}
                   </p>
                 )
                 : null}
@@ -1106,11 +1128,13 @@ function VersionCompare({
                       role='status'
                     >
                       {diff.base.prompt === diff.head.prompt
-                        ? '两版策略正文相同。'
+                        ? t('两版策略正文相同。')
                         : (
                           <>
-                            <span className='text-red-300'>− 删去</span>
-                            <span className='text-emerald-300'>＋ 新增</span>
+                            <span className='text-red-300'>{t('− 删去')}</span>
+                            <span className='text-emerald-300'>
+                              {t('＋ 新增')}
+                            </span>
                           </>
                         )}
                     </p>
@@ -1143,7 +1167,10 @@ function VersionCompare({
                           )}
                         </p>
                         <pre
-                          aria-label={`${versionTag(version, sorted)} 策略正文`}
+                          aria-label={t(
+                            '{0} 策略正文',
+                            versionTag(version, sorted),
+                          )}
                           className='ph-no-capture max-h-96 overflow-auto whitespace-pre-wrap wrap-anywhere rounded-md border border-(--border-soft) bg-white/2 p-3 font-sans text-sm leading-7 text-(--foreground-subtle)'
                           {...tm('EA.diff-prompt')}
                         >

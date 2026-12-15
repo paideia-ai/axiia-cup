@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
   focusJudgeBeat,
@@ -24,6 +25,8 @@ export function TabbedJudgeTranscript({
   anchorSeqOf,
   speechNumberOf,
 }: TabbedJudgePresentation & { connectionGap?: number }) {
+  const t = useTranslate()
+
   const [active, setActive] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const compact = useCompactJudgeLayout()
@@ -38,7 +41,7 @@ export function TabbedJudgeTranscript({
     <section
       ref={root}
       className='ph-no-capture judge-transcript judge-trolley'
-      aria-label='电车难题对话与全局倾向'
+      aria-label={t('电车难题对话与全局倾向')}
     >
       <div className='judge-transcript-columns judge-transcript-aligned-grid'>
         <div className='judge-transcript-dialogue-column min-w-0'>
@@ -53,10 +56,10 @@ export function TabbedJudgeTranscript({
         </div>
         <aside
           className='judge-transcript-aligned-aside min-w-0'
-          aria-label='裁判 OS 侧栏'
+          aria-label={t('裁判 OS 侧栏')}
         >
           <h2 className='mb-4 text-xs font-semibold text-(--foreground-muted)'>
-            裁判 OS
+            {t('裁判 OS')}
           </h2>
           <JudgeSidebarTrend
             beats={beats}

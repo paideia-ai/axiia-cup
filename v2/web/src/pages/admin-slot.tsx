@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
@@ -22,6 +23,8 @@ function ScriptCard({
   sha: string
   onRepoint: (sha: string) => Promise<void>
 }) {
+  const t = useTranslate()
+
   const { data, error, loading } = useAsync(() => admin.script(sha), [sha])
   const [uploading, setUploading] = useState(false)
   const [draft, setDraft] = useState<string | null>(null)
@@ -48,12 +51,14 @@ function ScriptCard({
     <Card {...tm('ADM.script-card')}>
       <CardContent className='space-y-3 pt-5'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
-          <h2 className='text-sm font-semibold text-(--foreground)'>脚本</h2>
+          <h2 className='text-sm font-semibold text-(--foreground)'>
+            {t('脚本')}
+          </h2>
           <code
             {...tm('ADM.script-sha')}
             className='text-xs text-(--foreground-muted)'
           >
-            {sha}
+            {t(sha)}
           </code>
         </div>
         {loading && !data
@@ -62,13 +67,13 @@ function ScriptCard({
               {...tm('ADM.script-loading')}
               className='text-sm text-(--foreground-subtle)'
             >
-              加载中…
+              {t('加载中…')}
             </p>
           )
           : error
           ? (
             <p {...tm('ADM.script-error')} className='text-sm text-(--accent)'>
-              {error}
+              {t(error)}
             </p>
           )
           : data
@@ -84,7 +89,7 @@ function ScriptCard({
               onClick={() => setDraft(data?.source ?? '')}
               disabled={!data}
             >
-              编辑并上传新版本
+              {t('编辑并上传新版本')}
             </Button>
           )
           : (
@@ -103,7 +108,7 @@ function ScriptCard({
                   disabled={uploading || !draft.trim()}
                   onClick={() => void upload(draft)}
                 >
-                  {uploading ? '上传中…' : '上传并指向本槽位'}
+                  {t(uploading ? '上传中…' : '上传并指向本槽位')}
                 </Button>
                 <Button
                   {...tm('ADM.script-cancel-button')}
@@ -111,7 +116,7 @@ function ScriptCard({
                   variant='secondary'
                   onClick={() => setDraft(null)}
                 >
-                  取消
+                  {t('取消')}
                 </Button>
               </div>
             </div>
@@ -122,7 +127,7 @@ function ScriptCard({
               {...tm('ADM.script-notice')}
               className='text-sm text-(--success)'
             >
-              {notice}
+              {t(notice)}
             </p>
           )
           : null}
@@ -132,7 +137,7 @@ function ScriptCard({
               {...tm('ADM.script-error-notice')}
               className='text-sm text-(--accent)'
             >
-              {failure}
+              {t(failure)}
             </p>
           )
           : null}
@@ -142,6 +147,8 @@ function ScriptCard({
 }
 
 function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
+  const t = useTranslate()
+
   const [title, setTitle] = useState(slot.title)
   const [status, setStatus] = useState(slot.status)
   const [scriptSHA, setScriptSHA] = useState(slot.scriptSHA)
@@ -194,10 +201,12 @@ function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
   return (
     <Card {...tm('ADM.slot-editor')}>
       <CardContent className='space-y-4 pt-5'>
-        <h2 className='text-sm font-semibold text-(--foreground)'>槽位设置</h2>
+        <h2 className='text-sm font-semibold text-(--foreground)'>
+          {t('槽位设置')}
+        </h2>
         <div className='grid gap-3 sm:grid-cols-2'>
           <label className='space-y-1.5 text-sm text-(--foreground-subtle)'>
-            <span className='block'>标题</span>
+            <span className='block'>{t('标题')}</span>
             <Input
               {...tm('ADM.slot-title-input')}
               value={title}
@@ -208,19 +217,19 @@ function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
             {...tm('ADM.slot-status-select')}
             className='space-y-1.5 text-sm text-(--foreground-subtle)'
           >
-            <span className='block'>状态</span>
+            <span className='block'>{t('状态')}</span>
             <Select
               value={status}
               onValueChange={(value) => setStatus(value ?? slot.status)}
             >
               {STATUSES.map((option) => (
-                <SelectItem key={option} value={option}>{option}</SelectItem>
+                <SelectItem key={option} value={option}>{t(option)}</SelectItem>
               ))}
             </Select>
           </label>
         </div>
         <label className='space-y-1.5 text-sm text-(--foreground-subtle)'>
-          <span className='block'>脚本 SHA</span>
+          <span className='block'>{t('脚本 SHA')}</span>
           <Input
             {...tm('ADM.slot-script-sha-input')}
             className='font-mono text-xs'
@@ -230,7 +239,7 @@ function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
         </label>
         <label className='space-y-1.5 text-sm text-(--foreground-subtle)'>
           <span className='block'>
-            params（JSON；<code>presets</code> 覆盖脚本自带的对手名单）
+            params（JSON；<code>presets</code> {t('覆盖脚本自带的对手名单）')}
           </span>
           <Textarea
             {...tm('ADM.slot-params-input')}
@@ -246,7 +255,7 @@ function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
               {...tm('ADM.slot-params-error')}
               className='text-sm text-(--accent)'
             >
-              params：{paramsError}
+              params：{t(paramsError)}
             </p>
           )
           : null}
@@ -256,7 +265,7 @@ function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
             onClick={() => void save()}
             disabled={saving || paramsError != null}
           >
-            {saving ? '保存中…' : '保存'}
+            {t(saving ? '保存中…' : '保存')}
           </Button>
           {notice
             ? (
@@ -264,7 +273,7 @@ function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
                 {...tm('ADM.slot-save-notice')}
                 className='text-sm text-(--success)'
               >
-                {notice}
+                {t(notice)}
               </span>
             )
             : null}
@@ -274,7 +283,7 @@ function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
                 {...tm('ADM.slot-save-error')}
                 className='text-sm text-(--accent)'
               >
-                {failure}
+                {t(failure)}
               </span>
             )
             : null}
@@ -285,6 +294,8 @@ function SlotEditor({ slot, onSaved }: { slot: SlotDTO; onSaved: () => void }) {
 }
 
 export function AdminSlotPage() {
+  const t = useTranslate()
+
   const { elevated } = useAuth()
   const { slotId = '' } = useParams()
   const { data, error, loading, reload } = useAsync(
@@ -304,22 +315,22 @@ export function AdminSlotPage() {
         {...tm('ADM.slot-page-title')}
         className='text-2xl font-black tracking-tight text-(--foreground)'
       >
-        {slot?.title ?? slotId}
+        {t(slot?.title ?? slotId)}
       </h1>
 
       {!elevated
         ? (
           <Card {...tm('ADM.elevation-notice')}>
             <CardContent className='pt-5 text-sm text-(--foreground-subtle)'>
-              管理操作需要先提权。前往{' '}
+              {t('管理操作需要先提权。前往')}{' '}
               <Link
                 {...tm('ADM.elevation-settings-link')}
                 to='/settings'
                 className='text-(--accent)'
               >
-                账户设置
+                {t('账户设置')}
               </Link>{' '}
-              输入 TOTP 验证码。
+              {t('输入 TOTP 验证码。')}
             </CardContent>
           </Card>
         )
@@ -329,13 +340,13 @@ export function AdminSlotPage() {
             {...tm('ADM.slot-loading')}
             className='text-sm text-(--foreground-subtle)'
           >
-            加载中…
+            {t('加载中…')}
           </p>
         )
         : error
         ? (
           <p {...tm('ADM.slot-error')} className='text-sm text-(--accent)'>
-            {error}
+            {t(error)}
           </p>
         )
         : !slot
@@ -344,7 +355,7 @@ export function AdminSlotPage() {
             {...tm('ADM.slot-missing')}
             className='text-sm text-(--foreground-subtle)'
           >
-            槽位不存在。
+            {t('槽位不存在。')}
           </p>
         )
         : (

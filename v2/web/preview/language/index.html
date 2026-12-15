@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Axiia Cup · 语言胶囊动效预览</title>
+  <style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #171717;
+    color: white;
+    font: 13px system-ui,sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #454548;
+  }
+  a {
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+    background: #262626;
+    border: 1px solid #606065;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  select:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #ff826d;
+  }
+  button[aria-pressed=true] {
+    background: white;
+    color: #111;
+  }
+  iframe {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border: 0;
+    margin: auto;
+    background: #0c0c0c;
+  }
+  small {
+    color: #ddd;
+  }
+  @media (max-width:540px) {
+    nav {
+      display: grid;
+      grid-template-columns: 26px minmax(0,1fr) 26px auto auto;
+    }
+    #page {
+      grid-area: 2 / 1 / auto / 3;
+    }
+    #compare {
+      grid-area: 2 / 3 / auto / 5;
+      text-align: center;
+    }
+    #size {
+      display: none;
+    }
+    #open {
+      grid-area: 2 / 5;
+    }
+    #variant {
+      grid-area: 1 / 2;
+    }
+    #toggle {
+      grid-area: 1 / 4 / auto / 6;
+    }
+    #previous {
+      grid-area: 1 / 1;
+    }
+    #next {
+      grid-area: 1 / 3;
+    }
+
+    #open {
+      text-align: center;
+    }
+    select {
+      width: 100%;
+    }
+  }
+  @media (max-width:950px) {
+    nav {
+      font-size: 12px;
+      gap: 5px;
+    }
+    small {
+      display: none;
+    }
+    select,
+    button {
+      padding: 5px;
+    }
+  }
+  </style>
+  <nav aria-label="预览设置">
+    <a id="compare" href="/motion">十版同屏</a>
+    <button id="previous" aria-label="上一个方案">‹</button>
+    <select id="variant" aria-label="方案">
+      <option>01 贴边滑开</option>
+      <option>02 双行错峰</option>
+      <option>03 轻弹归位</option>
+      <option>04 拉伸滑块</option>
+      <option>05 翻页展开</option>
+      <option>06 交叉淡入</option>
+      <option>07 弧线换位</option>
+      <option>08 按压回弹</option>
+      <option>09 光带扫过</option>
+      <option>10 分拍进场</option>
+    </select>
+    <button id="next" aria-label="下一个方案">›</button>
+    <select id="page" aria-label="页面">
+      <option value="/">首页</option>
+      <option value="/scenarios">场景列表</option>
+      <option value="/scenarios/shangyang-court">商鞅变法</option>
+      <option value="/scenarios/fengyiting-real">凤仪亭</option>
+      <option value="/scenarios/honnoji-decision">本能寺</option>
+      <option value="/scenarios/trolley-problem">电车难题</option>
+      <option value="/scenarios/legal-harbor-murder-jury">码头疑云</option>
+      <option value="/login">登录</option>
+      <option value="/register?invite=LOCAL-PREVIEW">注册</option>
+      <option value="/express">首战</option>
+      <option value="/my-agents">智能体</option>
+      <option value="/agents/1100/build">构建器</option>
+      <option value="/agents/1100">智能体主页</option>
+      <option value="/sortie">天梯</option>
+      <option value="/settings/archived-agents">归档</option>
+      <option value="/matches">对战历史</option>
+      <option value="/matches/9001">战报</option>
+      <option value="/rewards">积分</option>
+      <option value="/settings">账户</option>
+      <option value="/notifications">通知</option>
+      <option value="/settings/achievements">成就</option>
+      <option value="/agents/7999/identity">公开主页</option>
+      <option
+        value="/scenarios/shangyang-court/npcs/preview?match=9001">NPC 资料</option>
+      <option value="/admin">管理</option>
+      <option value="/admin/slots/shangyang-court">槽位</option>
+      <option
+        value="/scenarios/shangyang-court/build?side=a">场景构建入口</option>
+      <option
+        value="/agents/entry?scenario=shangyang-court&amp;side=b">智能体入口</option>
+    </select>
+    <button id="size" aria-pressed="false">手机宽度</button>
+    <a id="open" target="_blank" rel="opener">单独打开</a>
+    <button type="button" id="toggle">切换语言</button>
+    <small>本地模拟 · 拖动六点图标移动</small>
+  </nav>
+  <iframe title="Axiia Cup"></iframe>
+  <script>
+  const frame = document.querySelector('iframe'),
+    variant = document.querySelector('#variant'),
+    page = document.querySelector('#page'),
+    size = document.querySelector('#size'),
+    openPage = document.querySelector('#open')
+  function update() {
+    const n = variant.selectedIndex + 1
+    sessionStorage.setItem('cup-capsule-motion', String(n))
+    history.replaceState(null, '', '#' + n)
+    frame.contentWindow.postMessage('review-motion', location.origin)
+  }
+  function load() {
+    openPage.href = frame.src = page.value
+  }
+  function showVariant() {
+    const n = Number(location.hash.slice(1))
+    variant.selectedIndex = Number.isInteger(n) && n >= 1 && n <= 10 ? n - 1 : 0
+    update()
+  }
+  addEventListener('hashchange', showVariant)
+  variant.onchange = update
+  document.querySelector('#previous').onclick = () => {
+    variant.selectedIndex = (variant.selectedIndex + 9) % 10
+    update()
+  }
+  document.querySelector('#next').onclick = () => {
+    variant.selectedIndex = (variant.selectedIndex + 1) % 10
+    update()
+  }
+  document.querySelector('#toggle').onclick = () =>
+    frame.contentWindow.postMessage('toggle-motion', location.origin)
+  page.onchange = load
+  size.onclick = () => {
+    const phone = size.getAttribute('aria-pressed') !== 'true'
+    size.setAttribute('aria-pressed', phone)
+    frame.style.maxWidth = phone ? '390px' : '100%'
+  }
+  showVariant()
+  load()
+  </script>
+</html>

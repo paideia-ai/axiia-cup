@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { navigationCache } from '../lib/navigation-cache'
 import { catalogQuery } from '../lib/navigation-queries'
 import { ChevronDown } from 'lucide-react'
@@ -32,6 +33,8 @@ function loadCollapsed(): boolean {
 }
 
 export function BattleStrip() {
+  const t = useTranslate()
+
   const sharedRows = useSoundMatchFeed()
   const location = useLocation()
   const cardsID = useId()
@@ -126,7 +129,7 @@ export function BattleStrip() {
 
   return (
     <section
-      aria-label='进行中的对战'
+      aria-label={t('进行中的对战')}
       className='battle-strip min-w-0 space-y-2'
       {...tm('OS.battle-strip')}
     >
@@ -146,8 +149,10 @@ export function BattleStrip() {
           )}
         />
         <span className='battle-strip-heading'>
-          <span>进行中的对战</span>
-          <span>（{inFlight.length} 进行 · {recentDone.length} 刚完成）</span>
+          <span>{t('进行中的对战')}</span>
+          <span>
+            {t('（{0} 进行 · {1} 刚完成）', inFlight.length, recentDone.length)}
+          </span>
         </span>
       </button>
       {collapsed ? null : (
@@ -173,9 +178,9 @@ export function BattleStrip() {
               >
                 <span
                   className='battle-strip-title text-[13px] font-medium'
-                  title={match.scenarioTitle}
+                  title={t(match.scenarioTitle)}
                 >
-                  {match.scenarioTitle}
+                  {t(match.scenarioTitle)}
                 </span>
                 <span className='battle-strip-meta inline-flex items-center gap-2'>
                   <span className='battle-strip-status inline-flex items-center gap-2'>
@@ -185,20 +190,22 @@ export function BattleStrip() {
                           className='text-(--accent)'
                           {...tm('OS.battle-card-leg')}
                         >
-                          约战{match.challengeLeg === 1 ? '①' : '②'}
+                          {t('约战{0}', match.challengeLeg === 1 ? '①' : '②')}
                         </span>
                       )
                       : null}
                     {match.finished
                       ? (
                         <span className='text-(--success)'>
-                          {outcome != null ? `刚完成 · ${outcome}` : '刚完成'}
+                          {t(
+                            outcome != null ? `刚完成 · ${outcome}` : '刚完成',
+                          )}
                         </span>
                       )
                       : (
                         <span className='inline-flex items-center gap-1 text-(--info)'>
                           <span className='h-1.5 w-1.5 animate-pulse rounded-full bg-(--info) motion-reduce:animate-none' />
-                          进行中
+                          {t('进行中')}
                         </span>
                       )}
                   </span>

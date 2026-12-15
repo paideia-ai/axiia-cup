@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Bot, Plus } from 'lucide-react'
 import type { AriaAttributes } from 'react'
 
@@ -20,6 +21,8 @@ export function NewAgentButton({
   onClick,
   ...accessibility
 }: NewAgentButtonProps) {
+  const t = useTranslate()
+
   const accessibleLabel = label ?? `新建${role}智能体`
 
   return (
@@ -30,8 +33,8 @@ export function NewAgentButton({
       variant='ghost'
       disabled={disabled}
       className='h-11 w-11 shrink-0 rounded-full p-0 md:h-8 md:w-8'
-      aria-label={accessibleLabel}
-      title={accessibleLabel}
+      aria-label={t(accessibleLabel)}
+      title={t(accessibleLabel)}
       onClick={(event) => onClick(event.currentTarget)}
     >
       <OnboardingGlow active={attention && !disabled} delayed>

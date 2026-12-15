@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { ArrowRight, LoaderCircle, Swords } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { RolePortrait } from '../../components/role-portrait'
@@ -27,6 +28,8 @@ export function OpponentReveal({
   disabled?: boolean
   onStart: () => void
 }) {
+  const t = useTranslate()
+
   const [ready, setReady] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -46,14 +49,14 @@ export function OpponentReveal({
   }
   return (
     <div className='sortie-reveal' data-ready={ready}>
-      <h4 ref={titleRef} tabIndex={-1}>匹配成功</h4>
+      <h4 ref={titleRef} tabIndex={-1}>{t('匹配成功')}</h4>
       <div className='sortie-duel'>
         <div className='sortie-duelist sortie-duelist-own'>
-          <span className='sortie-duelist-caption'>你的智能体</span>
+          <span className='sortie-duelist-caption'>{t('你的智能体')}</span>
           <RolePortrait labels={labels} speaker={ownRole.roleKey} />
-          <strong>你</strong>
-          <span>{ownRole.roleName}</span>
-          <small>{rate(entry)}</small>
+          <strong>{t('你')}</strong>
+          <span>{t(ownRole.roleName)}</span>
+          <small>{t(rate(entry))}</small>
         </div>
         <div className='sortie-duel-bridge' aria-hidden='true'>
           <span />
@@ -61,15 +64,17 @@ export function OpponentReveal({
           <span />
         </div>
         <div className='sortie-duelist sortie-duelist-opponent'>
-          <span className='sortie-duelist-caption'>匹配到的对手</span>
+          <span className='sortie-duelist-caption'>{t('匹配到的对手')}</span>
           <RolePortrait labels={labels} speaker={otherRole.roleKey} />
           <strong className='ph-no-capture'>{name}</strong>
-          <span>{otherRole.roleName}</span>
-          <small>{rate(opponent)} · {gamesPlayed(opponent)} 场</small>
+          <span>{t(otherRole.roleName)}</span>
+          <small>
+            {t('{0} · {1} 场', t(rate(opponent)), gamesPlayed(opponent))}
+          </small>
         </div>
       </div>
       <div className='sortie-reveal-actions'>
-        {error && <p role='alert'>{error}</p>}
+        {error && <p role='alert'>{t(error)}</p>}
         <button
           className='sortie-primary'
           type='button'
@@ -80,7 +85,7 @@ export function OpponentReveal({
           {submitting
             ? <LoaderCircle className='sortie-spinner' size={18} />
             : <Swords size={18} />}
-          {submitting ? '正在开始…' : '开始对局'}
+          {t(submitting ? '正在开始…' : '开始对局')}
           {!submitting && <ArrowRight size={18} />}
         </button>
       </div>

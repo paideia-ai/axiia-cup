@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { RolePortrait } from '../../components/role-portrait'
@@ -14,6 +15,8 @@ export function EntryPicker(
     onClose: () => void
   },
 ) {
+  const t = useTranslate()
+
   const module = scenarioModule(scenarioID)
   const roles = module?.roles.filter((role) => role.side === side) ?? []
   const [roleKey, setRoleKey] = useState(() =>
@@ -39,17 +42,17 @@ export function EntryPicker(
     >
       <div className='sortie-picker-title'>
         <div>
-          <p>{faction}</p>
-          <h4 tabIndex={-1} ref={title}>选择出战角色</h4>
+          <p>{t(faction)}</p>
+          <h4 tabIndex={-1} ref={title}>{t('选择出战角色')}</h4>
         </div>
-        <button type='button' aria-label='取消出战设置' onClick={onClose}>
+        <button type='button' aria-label={t('取消出战设置')} onClick={onClose}>
           <X size={18} />
         </button>
       </div>
       <div
         className='sortie-picker-roles'
         role='group'
-        aria-label='本阵营可选角色'
+        aria-label={t('本阵营可选角色')}
       >
         {roles.map((role) => (
           <button
@@ -59,8 +62,8 @@ export function EntryPicker(
             onClick={() => setRoleKey(role.key)}
           >
             <RolePortrait labels={labels} speaker={role.key} size='sm' />
-            <strong>{role.name}</strong>
-            <span>{role.pitch}</span>
+            <strong>{t(role.name)}</strong>
+            <span>{t(role.pitch)}</span>
           </button>
         ))}
       </div>
@@ -73,7 +76,7 @@ export function EntryPicker(
             if (roleKey) onCommit(roleKey)
           }}
         >
-          确认角色
+          {t('确认角色')}
         </button>
       </div>
     </div>

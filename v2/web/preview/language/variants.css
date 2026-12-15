@@ -1,0 +1,245 @@
+/* The comparison page keeps the nine experimental width animations out of
+   the shipped switch. Shared selectors have low specificity so that each
+   variant can override the timing and direction below. */
+.language-float:where(:not([data-variant='1'])) {
+  --travel: calc(380 * var(--ms));
+  --reveal: calc(175 * var(--ms));
+  --ease: cubic-bezier(.22,.76,.2,1);
+  --glide: cubic-bezier(.28,.02,.16,1);
+  --switch: calc(250 * var(--ms));
+  transform: translateX(calc(var(--room) * 100%));
+  border-color: #414141;
+  background: #191919;
+  box-shadow: 0 4px 18px #0005, 0 1px 3px #0005;
+  transition: width var(--travel) var(--ease) var(--wait,0s);
+}
+.language-float[data-language=zh] {
+  --wait: calc(56 * var(--ms));
+}
+:where([data-variant]:not([data-variant='1'])) .language-buttons button {
+  color: #d6d6d6;
+  transition: color calc(130 * var(--ms)) ease;
+}
+:where([data-variant]:not([data-variant='1'])) .language-buttons button:is(:hover,[aria-pressed=true]) {
+  color: white;
+}
+:where([data-variant]:not([data-variant='1'])) .language-credit {
+  flex: 1 1 auto;
+  min-width: 0;
+  transition: visibility 0s linear calc(90 * var(--ms));
+}
+:where([data-variant]:not([data-variant='1'])) .language-credit > * {
+  width: 94px;
+  opacity: 0;
+  transform: translateX(-9px);
+  transition: opacity calc(85 * var(--ms)) ease,transform calc(180 * var(--ms))
+    ease;
+}
+:where([data-variant]:not([data-variant='1'])) .language-credit[aria-hidden=false] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+:where([data-variant]:not([data-variant='1'])) .language-credit[aria-hidden=false] > * {
+  transform: none;
+  opacity: 1;
+  transition: opacity calc(155 * var(--ms)) ease var(--reveal),transform
+    calc(200 * var(--ms)) var(--ease) calc(var(--reveal) - 35 * var(--ms));
+}
+
+/* Alternatives are compiled only for the local review. Every movement uses
+   reversible transitions, including when a click interrupts the last one. */
+.language-float:is([data-variant='3'],[data-variant='4'],[data-variant='7'],[data-variant='9']) .language-credit {
+  order: -1;
+  justify-content: end;
+}
+
+/* 02. First the row opens, then its two lines rise in succession. */
+.language-float[data-variant='2'] {
+  --travel: calc(440 * var(--ms));
+  --ease: cubic-bezier(.42,0,.12,1);
+  --switch: calc(310 * var(--ms));
+}
+[data-variant='2'] .language-credit[aria-hidden=true] > * {
+  transform: translateY(12px);
+}
+[data-variant='2'] .language-credit[aria-hidden=false] > * {
+  transition-delay: calc(240 * var(--ms));
+}
+[data-variant='2'] .language-credit[aria-hidden=false] strong {
+  transition-delay: calc(305 * var(--ms));
+}
+
+/* 03. A very short, damped overshoot on both moving parts. */
+.language-float[data-variant='3'] {
+  --reveal: calc(125 * var(--ms));
+  --travel: calc(520 * var(--ms));
+  --ease: cubic-bezier(.26,1.32,.34,.98);
+  --glide: cubic-bezier(.25,1.42,.31,1);
+  --switch: calc(445 * var(--ms));
+}
+[data-variant='3'] .language-credit[aria-hidden=true] > * {
+  transform: scale(.82);
+}
+
+/* 04. The leading edge of the selection moves before its trailing edge. */
+.language-float[data-variant='4'] {
+  --reveal: calc(235 * var(--ms));
+  --travel: calc(410 * var(--ms));
+  --ease: cubic-bezier(.35,0,.16,1);
+}
+[data-variant='4'] .language-buttons::before {
+  width: auto;
+  inset: 0 48px 0 0;
+  transform: none;
+  transition: left calc(255 * var(--ms)) var(--glide),right calc(255 *
+    var(--ms)) var(--glide) calc(100 * var(--ms));
+}
+[data-variant='4'][data-language=en] .language-buttons::before {
+  left: 48px;
+  right: 0;
+  transition-delay: calc(100 * var(--ms)),0s;
+}
+[data-variant='4'] .language-credit[aria-hidden=true] > * {
+  transform: translateY(6px);
+}
+
+/* 05. Rotate the new panel into plane around its binding. */
+.language-float[data-variant='5'] {
+  --travel: calc(460 * var(--ms));
+  --ease: cubic-bezier(.3,.12,.16,.98);
+  --switch: calc(400 * var(--ms));
+}
+[data-variant='5'] .language-credit > * {
+  transform-origin: left center;
+}
+[data-variant='5'] .language-credit[aria-hidden=true] > * {
+  transform: perspective(220px) rotateY(85deg);
+}
+[data-variant='5'] .language-credit[aria-hidden=false] > * {
+  transition: transform calc(345 * var(--ms)) var(--ease) calc(125 *
+    var(--ms)),opacity calc(130 * var(--ms)) ease calc(160 * var(--ms));
+}
+[data-variant='5'][data-language=en] .language-buttons::before {
+  transform: perspective(280px) translateX(48px) rotateY(180deg);
+}
+
+/* 06. No travelling selection. Exchange light between the two places. */
+.language-float[data-variant='6'] {
+  --travel: calc(280 * var(--ms));
+  --ease: cubic-bezier(.18,.75,.26,1);
+}
+[data-variant='6'] .language-buttons::before,
+[data-variant='6'] .language-buttons::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44px;
+  border-radius: 24px;
+  transform: none;
+  background: var(--paper);
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity calc(210 * var(--ms)) ease;
+}
+[data-variant='6'] .language-buttons::after {
+  left: 48px;
+  opacity: 0;
+}
+[data-variant='6'][data-language=en] .language-buttons::before {
+  opacity: 0;
+}
+[data-variant='6'][data-language=en] .language-buttons::after {
+  opacity: 1;
+}
+[data-variant='6'] .language-credit > * {
+  transform: none;
+}
+[data-variant='6'] .language-credit[aria-hidden=false] > * {
+  transition: opacity calc(160 * var(--ms)) ease calc(120 * var(--ms));
+}
+
+/* 07 and 08 derive their arc or compression from reversible progress.
+   Both have exactly the same position and scale at rest. */
+@property --cup-phase {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.language-float:is([data-variant='7'],[data-variant='8']) {
+  --cup-phase: 0;
+  --lift: calc(4 * var(--cup-phase) * (1 - var(--cup-phase)));
+  transition: width var(--travel) var(--ease) var(--wait,0s), --cup-phase
+    var(--switch)
+    var(--glide);
+}
+.language-float:is([data-variant='7'],[data-variant='8'])[data-language=en] {
+  --cup-phase: 1;
+}
+.language-float[data-variant='7'] {
+  --reveal: calc(225 * var(--ms));
+  --travel: calc(460 * var(--ms));
+  --switch: calc(375 * var(--ms));
+  --glide: cubic-bezier(.4,.04,.22,1);
+}
+[data-variant='7'] .language-buttons::before {
+  translate: 0 calc(-5px * var(--lift));
+  scale: calc(1 - .2 * var(--lift));
+}
+[data-variant='7'] .language-credit[aria-hidden=true] > * {
+  transform: translateY(-10px);
+}
+.language-float[data-variant='8'] {
+  --reveal: calc(270 * var(--ms));
+  --travel: calc(480 * var(--ms));
+  --switch: calc(350 * var(--ms));
+  --glide: cubic-bezier(.36,.05,.18,.99);
+  --ease: cubic-bezier(.5,-.1,.13,1.09);
+  scale: calc(1 - .025 * var(--lift)) calc(1 - .1 * var(--lift));
+}
+[data-variant='8'] .language-buttons::before {
+  scale: calc(1 - .36 * var(--lift));
+}
+[data-variant='8'] .language-credit[aria-hidden=true] > * {
+  transform: scale(.65);
+}
+
+/* 09. A narrow reflection crosses the shell as its edge opens. */
+.language-float[data-variant='9'] {
+  --reveal: calc(215 * var(--ms));
+  --travel: calc(490 * var(--ms));
+  --ease: cubic-bezier(.17,.69,.25,1);
+  --switch: calc(340 * var(--ms));
+}
+[data-variant='9'].language-float::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(112deg,transparent 42%,#ffe8c030 50%,transparent
+    58%) 0% 50% / 300% 100%;
+  transition: background-position calc(600 * var(--ms))
+    cubic-bezier(.37,.09,.2,1);
+}
+[data-variant='9'][data-language=en]::after {
+  background-position: 100% 50%;
+}
+[data-variant='9'] .language-credit[aria-hidden=true] > * {
+  transform: translateX(6px);
+}
+
+/* 10. Confirm the user's selection, then make room for the attribution. */
+.language-float[data-variant='10'] {
+  --travel: calc(335 * var(--ms));
+  --switch: calc(185 * var(--ms));
+  --ease: cubic-bezier(.48,0,.14,1);
+}
+.language-float[data-variant='10'][data-language=en] {
+  transition-delay: calc(135 * var(--ms));
+}
+[data-variant='10'][data-language=zh] .language-buttons::before {
+  transition-delay: calc(195 * var(--ms));
+}
+[data-variant='10'] .language-credit[aria-hidden=false] > * {
+  transition-delay: calc(340 * var(--ms));
+}

@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useId, useRef } from 'react'
@@ -27,6 +28,8 @@ export function Modal({
   marker,
   returnFocus,
 }: ModalProps) {
+  const t = useTranslate()
+
   const titleID = useId()
   const panelRef = useRef<HTMLDivElement>(null)
 
@@ -86,11 +89,11 @@ export function Modal({
         }}
       >
         <div className='flex items-center justify-between gap-3 border-b border-(--border-soft) px-5 py-4'>
-          <h2 id={titleID} className='font-semibold'>{title}</h2>
+          <h2 id={titleID} className='font-semibold'>{t(title)}</h2>
           <button
             type='button'
-            aria-label='关闭弹窗'
-            title='关闭'
+            aria-label={t('关闭弹窗')}
+            title={t('关闭')}
             onClick={onClose}
             className='flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-(--foreground-subtle) transition hover:bg-white/4 hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-(--accent) md:h-9 md:w-9'
           >

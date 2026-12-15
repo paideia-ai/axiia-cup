@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Select } from '@base-ui-components/react/select'
 import { Check, ChevronDown } from 'lucide-react'
 import type { AgentVersionDTO } from '../api/types'
@@ -13,6 +14,8 @@ export function VersionPicker(
     onChange: (value: string) => void
   },
 ) {
+  const t = useTranslate()
+
   const selected = versions.find((version) => String(version.id) === value)
   return (
     <Select.Root
@@ -22,7 +25,7 @@ export function VersionPicker(
       }}
     >
       <Select.Trigger
-        aria-label={label}
+        aria-label={t(label)}
         className='flex h-11 w-20 md:h-8 cursor-pointer items-center justify-between gap-2 rounded-md border border-(--border-soft) bg-white/2 px-2 text-xs text-(--foreground-subtle) hover:border-(--foreground-muted) focus-visible:outline-2 focus-visible:outline-(--accent) sm:w-24'
       >
         <Select.Value>

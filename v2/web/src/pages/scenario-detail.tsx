@@ -1,3 +1,5 @@
+import { ReferenceText } from '../i18n/reference'
+import { useLanguage, useTranslate } from '../i18n/language'
 import { sideDisplayName, sideStatsLine } from '../lib/side-display-name'
 import type { ReactNode } from 'react'
 import { RolePortrait } from '../components/role-portrait'
@@ -44,6 +46,8 @@ import type {
 // `module.intro.source` 逐字来自 docs/competition/scenario-intro.html；这里可以
 // 重排，但不改写或省略。计分、难度、时长和状态属于额外的产品信息，单独渲染。
 export function ScenarioDetailPage() {
+  const t = useTranslate()
+
   const { scenarioId = '' } = useParams()
   const { account, isLoading: authLoading } = useAuth()
   const module = scenarioModule(scenarioId)
@@ -78,7 +82,7 @@ export function ScenarioDetailPage() {
         : error
         ? (
           <p className='text-sm text-(--accent)' {...tm('DA.error')}>
-            {error}
+            {t(error)}
           </p>
         )
         : data
@@ -92,29 +96,41 @@ export function ScenarioDetailPage() {
                 {intro?.source.category
                   ? (
                     <p className='mb-2 text-xs font-semibold tracking-[0.1em] text-(--accent)'>
-                      {intro.source.category}
+                      {t(intro.source.category)}
                     </p>
                   )
                   : null}
                 <h1 className='text-2xl font-black tracking-tight text-(--foreground) sm:text-3xl'>
-                  {intro?.source.title ?? data.summary.title}
+                  {t(intro?.source.title ?? data.summary.title)}
                 </h1>
                 <p className='mt-2 text-sm text-(--foreground-subtle)'>
-                  {data.summary.subject}
+                  {t(data.summary.subject)}
                 </p>
                 <p
                   className='mt-3 text-xs text-(--foreground-muted)'
                   {...tm('DA.header-matchup')}
                 >
                   {module?.hideHeaderMatchup
-                    ? education?.formatLabel ?? `${data.summary.turnCount} 轮`
+                    ? t(
+                      education?.formatLabel ?? `${data.summary.turnCount} 轮`,
+                    )
                     : (
                       <>
-                        {intro?.source.participants.sides.a.name ??
-                          data.summary.sideAName} 对{' '}
-                        {intro?.source.participants.sides.b.name ??
-                          data.summary.sideBName} · {education?.formatLabel ??
-                          `${data.summary.turnCount} 轮`}
+                        {t(
+                          '{0} 对 {1} · {2}',
+                          t(
+                            intro?.source.participants.sides.a.name ??
+                              data.summary.sideAName,
+                          ),
+                          t(
+                            intro?.source.participants.sides.b.name ??
+                              data.summary.sideBName,
+                          ),
+                          t(
+                            education?.formatLabel ??
+                              `${data.summary.turnCount} 轮`,
+                          ),
+                        )}
                       </>
                     )}
                 </p>
@@ -141,12 +157,12 @@ export function ScenarioDetailPage() {
                   id='participants-title'
                   className='text-lg font-bold text-(--foreground)'
                 >
-                  {intro?.source.participants.title ?? '双方与胜利条件'}
+                  {t(intro?.source.participants.title ?? '双方与胜利条件')}
                 </h2>
                 {intro?.source.participants.intro
                   ? (
                     <p className='mt-1 text-sm leading-relaxed text-(--foreground-subtle)'>
-                      {intro.source.participants.intro}
+                      {t(intro.source.participants.intro)}
                     </p>
                   )
                   : null}
@@ -211,6 +227,8 @@ function OverviewCard({
   factImages: Record<string, ScenarioIntroImage> | null
   timelineAtEnd: boolean
 }) {
+  const t = useTranslate()
+
   const overview = intro?.source.overview ?? null
   const guidance = scenarioGuidance(summary, education)
   return (
@@ -218,20 +236,20 @@ function OverviewCard({
       <CardContent className='space-y-5 pt-5'>
         <div className='space-y-3' {...tm('DA.overview-story')}>
           <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-            01 · {overview?.label ?? '场景介绍'}
+            01 · {t(overview?.label ?? '场景介绍')}
           </p>
           {overview
             ? (
               <>
                 <h2 className='text-xl font-bold leading-snug text-(--foreground) sm:text-2xl'>
-                  {overview.title}
+                  {t(overview.title)}
                 </h2>
                 {overview.paragraphs.map((paragraph) => (
                   <p
                     key={paragraph}
                     className='max-w-5xl text-sm leading-7 text-(--foreground-subtle)'
                   >
-                    {paragraph}
+                    {t(paragraph)}
                   </p>
                 ))}
               </>
@@ -241,7 +259,7 @@ function OverviewCard({
                 className='rounded-md border border-dashed border-(--border-soft) px-3 py-2 text-xs text-(--foreground-muted)'
                 {...tm('DA.overview-empty')}
               >
-                场景导读整理中
+                {t('场景导读整理中')}
               </p>
             )}
         </div>
@@ -274,7 +292,7 @@ function OverviewCard({
               {...tm('DA.timeline')}
             >
               <h3 className='text-base font-semibold text-(--foreground)'>
-                {overview.timeline.title}
+                {t(overview.timeline.title)}
               </h3>
               <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
                 {overview.timeline.items.map((item) => (
@@ -283,13 +301,13 @@ function OverviewCard({
                     className='rounded-lg border border-(--border-soft) bg-white/2 p-4'
                   >
                     <p className='font-mono text-xs text-(--warning)'>
-                      {item.step}
+                      {t(item.step)}
                     </p>
                     <h4 className='mt-2 text-sm font-semibold text-(--foreground)'>
-                      {item.title}
+                      {t(item.title)}
                     </h4>
                     <p className='mt-2 text-xs leading-6 text-(--foreground-subtle)'>
-                      {item.text}
+                      {t(item.text)}
                     </p>
                   </article>
                 ))}
@@ -314,10 +332,10 @@ function OverviewCard({
               {...tm('DA.participants-note')}
             >
               <strong className='text-sm text-(--warning)'>
-                {intro.source.participants.note.title}
+                {t(intro.source.participants.note.title)}
               </strong>
               <p className='mt-1 text-sm leading-6 text-(--foreground-subtle) sm:mt-0'>
-                {intro.source.participants.note.text}
+                {t(intro.source.participants.note.text)}
               </p>
             </div>
           )
@@ -332,8 +350,8 @@ function OverviewCard({
             >
               {guidance.difficulty != null
                 ? (
-                  <span title={`难度 ${guidance.difficulty} / 3`}>
-                    难度 {DIFFICULTY_LABEL[guidance.difficulty]}{' '}
+                  <span title={t('难度 {0} / 3', guidance.difficulty)}>
+                    {t('难度 {0}', t(DIFFICULTY_LABEL[guidance.difficulty]))}
                     <span
                       aria-hidden='true'
                       className='tracking-[0.12em] text-(--warning)'
@@ -350,15 +368,15 @@ function OverviewCard({
                 ? (
                   <span className='inline-flex items-center gap-1'>
                     <Clock className='h-3.5 w-3.5' />
-                    一场约 {guidance.minutes} 分钟
+                    {t('一场约 {0} 分钟', guidance.minutes)}
                   </span>
                 )
                 : null}
               {education?.formatLabel
-                ? <span>{education.formatLabel}</span>
+                ? <span>{t(education.formatLabel)}</span>
                 : null}
               {guidance.noviceFriendly
-                ? <Badge tone='success'>适合新手</Badge>
+                ? <Badge tone='success'>{t('适合新手')}</Badge>
                 : null}
             </div>
           )
@@ -371,9 +389,9 @@ function OverviewCard({
               {...tm('DA.stats-line')}
             >
               <span className='mr-2 font-semibold tracking-[0.06em] text-(--foreground-muted)'>
-                侧方胜率
+                {t('侧方胜率')}
               </span>
-              {sideStatsLine(summary)}
+              {t(sideStatsLine(summary))}
             </p>
           )
           : (
@@ -381,7 +399,7 @@ function OverviewCard({
               className='rounded-md border border-dashed border-(--border-soft) px-3 py-2 text-xs text-(--foreground-muted)'
               {...tm('DA.stats-empty')}
             >
-              数据积累中
+              {t('数据积累中')}
             </p>
           )}
       </CardContent>
@@ -390,6 +408,8 @@ function OverviewCard({
 }
 
 function ScenarioOverviewImages({ images }: { images: ScenarioIntroImage[] }) {
+  const t = useTranslate()
+
   return (
     <div
       className={`grid gap-3 ${
@@ -403,7 +423,7 @@ function ScenarioOverviewImages({ images }: { images: ScenarioIntroImage[] }) {
           className='overflow-hidden rounded-lg border border-(--border-soft) bg-white'
         >
           <img
-            alt={image.alt}
+            alt={t(image.alt)}
             className='aspect-[4/3] w-full object-contain'
             loading='eager'
             src={image.src}
@@ -411,7 +431,7 @@ function ScenarioOverviewImages({ images }: { images: ScenarioIntroImage[] }) {
           {image.caption
             ? (
               <figcaption className='border-t border-(--border-soft) bg-(--background) px-3 py-2 text-xs text-(--foreground-subtle)'>
-                {image.caption}
+                {t(image.caption)}
               </figcaption>
             )
             : null}
@@ -422,11 +442,13 @@ function ScenarioOverviewImages({ images }: { images: ScenarioIntroImage[] }) {
 }
 
 function TimelineCard({ timeline }: { timeline: ScenarioIntroTimeline }) {
+  const t = useTranslate()
+
   return (
     <Card data-testid='scenario-intro-card' {...tm('DA.timeline')}>
       <CardContent className='space-y-4 pt-5'>
         <h2 className='text-xl font-bold text-(--foreground)'>
-          {timeline.title}
+          {t(timeline.title)}
         </h2>
         <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
           {timeline.items.map((item) => (
@@ -435,13 +457,13 @@ function TimelineCard({ timeline }: { timeline: ScenarioIntroTimeline }) {
               className='rounded-lg border border-(--border-soft) bg-white/2 p-4'
             >
               <p className='font-mono text-xs text-(--warning)'>
-                {item.step}
+                {t(item.step)}
               </p>
               <h3 className='mt-2 text-sm font-semibold text-(--foreground)'>
-                {item.title}
+                {t(item.title)}
               </h3>
               <p className='mt-2 text-xs leading-6 text-(--foreground-subtle)'>
-                {item.text}
+                {t(item.text)}
               </p>
             </article>
           ))}
@@ -458,12 +480,14 @@ function OverviewFactCard({
   fact: ScenarioIntroFact
   image: ScenarioIntroImage | null
 }) {
+  const t = useTranslate()
+
   return (
     <article className='rounded-lg border border-(--border-soft) bg-white/2 p-4'>
       {image
         ? (
           <img
-            alt={image.alt}
+            alt={t(image.alt)}
             className='mb-4 aspect-[4/3] w-full rounded-md border border-(--border-soft) bg-white object-contain'
             loading='lazy'
             src={image.src}
@@ -471,10 +495,10 @@ function OverviewFactCard({
         )
         : null}
       <h3 className='text-sm font-semibold text-(--foreground)'>
-        {fact.title}
+        {t(fact.title)}
       </h3>
       <p className='mt-2 text-xs leading-6 text-(--foreground-subtle)'>
-        {fact.text}
+        {t(fact.text)}
       </p>
     </article>
   )
@@ -507,6 +531,8 @@ function CollectionBlock(
     mark: ReturnType<typeof tm>
   },
 ) {
+  const t = useTranslate()
+
   return (
     <section
       className='space-y-3 border-t border-(--border-soft) pt-5'
@@ -514,12 +540,12 @@ function CollectionBlock(
     >
       <div>
         <h3 className='text-base font-semibold text-(--foreground)'>
-          {collection.title}
+          {t(collection.title)}
         </h3>
         {collection.intro
           ? (
             <p className='mt-2 max-w-5xl text-sm leading-7 text-(--foreground-subtle)'>
-              {collection.intro}
+              {t(collection.intro)}
             </p>
           )
           : null}
@@ -532,10 +558,10 @@ function CollectionBlock(
           >
             <CharacterHeading scenarioID={scenarioID ?? ''} name={item.title}>
               <h4 className='text-sm font-semibold text-(--foreground)'>
-                {item.title}
+                {t(item.title)}
               </h4>
               <p className='mt-2 text-xs leading-6 text-(--foreground-subtle)'>
-                {item.text}
+                {t(item.text)}
               </p>
             </CharacterHeading>
           </article>
@@ -570,10 +596,13 @@ function SideCard({
   inventoryLoading: boolean
   onRetryInventory: () => void
 }) {
+  const t = useTranslate()
+
   const { account } = useAuth()
+  const language = useLanguage()
   const name = copy?.name ?? fallbackName
-  // A faction is not a character, so its agents are 「…智能体」.
-  const agentNoun = scenarioModule(scenarioID)?.factionCopy
+  // English labels already include “agent”. Chinese adds 智能体 for factions.
+  const agentNoun = language === 'zh' && scenarioModule(scenarioID)?.factionCopy
     ? `${name}智能体`
     : name
   const homeAgent = preferredAgent(agents ?? [])
@@ -582,16 +611,18 @@ function SideCard({
       <CardContent className='flex flex-col gap-4 pt-5'>
         <CharacterHeading scenarioID={scenarioID} name={name} primary>
           <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-            {side === 'a' ? '02' : '03'} · {copy?.eyebrow ??
-              (side === 'a' ? '甲方' : '乙方')}
+            {side === 'a' ? '02' : '03'} · {t(
+              copy?.eyebrow ??
+                (side === 'a' ? '甲方' : '乙方'),
+            )}
           </p>
           <h3 className='mt-2 text-xl font-bold text-(--foreground)'>
-            {name}
+            {t(name)}
           </h3>
           {(copy ? copy.subtitle : fallbackLabel)
             ? (
               <p className='mt-1 text-xs text-(--foreground-muted)'>
-                {copy ? copy.subtitle : fallbackLabel}
+                {t(copy ? copy.subtitle : fallbackLabel)}
               </p>
             )
             : null}
@@ -603,7 +634,7 @@ function SideCard({
               key={paragraph}
               className='text-sm leading-7 text-(--foreground-subtle)'
             >
-              {paragraph}
+              {t(paragraph)}
             </p>
           ))}
         </div>
@@ -613,10 +644,10 @@ function SideCard({
           {...tm('DA.side-goal')}
         >
           <p className='text-[11px] font-semibold tracking-[0.08em] text-(--foreground-muted)'>
-            {copy?.goalLabel ?? '胜利条件'}
+            {t(copy?.goalLabel ?? '胜利条件')}
           </p>
           <p className='mt-1 text-sm leading-6 text-(--foreground-subtle)'>
-            {copy?.goal ?? fallbackGoal ?? '胜利条件文案整理中'}
+            {t(copy?.goal ?? fallbackGoal ?? '胜利条件文案整理中')}
           </p>
         </div>
 
@@ -635,11 +666,11 @@ function SideCard({
                         name={choice.name}
                       >
                         <h4 className='text-sm font-semibold text-(--foreground)'>
-                          {choice.name}
+                          {t(choice.name)}
                         </h4>
                       </CharacterHeading>
                       <p className='mt-1 text-xs leading-6 text-(--foreground-subtle)'>
-                        {choice.text}
+                        {t(choice.text)}
                       </p>
                     </section>
                     {roleGoals && hiddenGoals
@@ -670,10 +701,11 @@ function SideCard({
               className='text-xs text-(--foreground-muted)'
               {...tm('DA.side-owned-note')}
             >
-              你已有 {agents.length} 个{agentNoun}：{' '}
+              {t('你已有 {0} 个{1}：', agents.length, t(agentNoun))}
               <span className='ph-no-capture'>
-                {agents.map((agent) => agent.name ?? `#${agent.agentID}`)
-                  .join(' · ')}
+                {agents.map((agent) => agent.name ?? `#${agent.agentID}`).join(
+                  ' · ',
+                )}
               </span>
             </p>
           )
@@ -690,21 +722,29 @@ function SideCard({
                   className='flex flex-wrap items-center gap-2 text-xs text-(--foreground-muted)'
                   role='alert'
                 >
-                  <span>我的{agentNoun}清单加载失败：{inventoryError}</span>
+                  <span>
+                    {t(
+                      '我的{0}清单加载失败：{1}',
+                      t(agentNoun),
+                      t(inventoryError),
+                    )}
+                  </span>
                   <Button
                     size='sm'
                     variant='secondary'
                     onClick={onRetryInventory}
                   >
-                    重试清单
+                    {t('重试清单')}
                   </Button>
                 </div>
               )
               : (
                 <Button size='sm' variant='secondary' disabled>
-                  {inventoryLoading
-                    ? `正在确认我的${agentNoun}…`
-                    : `暂时无法确认我的${agentNoun}`}
+                  {t(
+                    inventoryLoading
+                      ? `正在确认我的${agentNoun}…`
+                      : `暂时无法确认我的${agentNoun}`,
+                  )}
                 </Button>
               )
             : !account
@@ -718,7 +758,7 @@ function SideCard({
                 {...tm('DA.build-button')}
               >
                 <Hammer className='mr-1.5 h-3.5 w-3.5' />
-                {copy?.actionLabel ?? `去构建${name}`}
+                {t(copy?.actionLabel ?? `去构建${name}`)}
               </ButtonLink>
             )
             : (
@@ -736,9 +776,11 @@ function SideCard({
                     : tm('DA.build-more-button')['data-tm']}
                 >
                   <Hammer className='mr-1.5 h-3.5 w-3.5' />
-                  {agents.length === 0
-                    ? (copy?.actionLabel ?? `去构建${name}`)
-                    : `再建一个${agentNoun}`}
+                  {t(
+                    agents.length === 0
+                      ? (copy?.actionLabel ?? `去构建${name}`)
+                      : t('再建一个{0}', t(agentNoun)),
+                  )}
                 </CreateAgentAction>
                 {homeAgent && (
                   <Link
@@ -746,7 +788,7 @@ function SideCard({
                     className='ml-auto inline-flex min-h-11 cursor-pointer items-center rounded-md px-2 text-xs text-(--foreground-muted) transition hover:text-(--foreground-subtle) hover:underline focus-visible:outline-2 focus-visible:outline-(--accent) md:min-h-8'
                     {...tm('DA.view-mine-button')}
                   >
-                    查看我的{agentNoun}（{agents.length}）
+                    {t('查看我的{0}（{1}）', t(agentNoun), agents.length)}
                   </Link>
                 )}
               </>
@@ -764,6 +806,8 @@ function HiddenGoalList({
   goals: ScenarioHiddenGoalList
   showRole?: boolean
 }) {
+  const t = useTranslate()
+
   return (
     <section
       className='overflow-hidden rounded-lg border border-(--border-soft) bg-white/2 px-3'
@@ -772,12 +816,12 @@ function HiddenGoalList({
       <Accordion className='divide-y-0'>
         <AccordionItem
           value='hidden-goals'
-          title='隐藏目标列表'
+          title={t('隐藏目标列表')}
           triggerClassName='text-xs font-medium tracking-[0.04em] text-(--foreground-muted)'
         >
           <div className='space-y-3 border-t border-(--border-soft) pt-3'>
             <p className='text-[11px] leading-5 text-(--foreground-muted)'>
-              {goals.note}
+              {t(goals.note)}
             </p>
             {goals.groups.map((group, groupIndex) => (
               <div
@@ -789,7 +833,7 @@ function HiddenGoalList({
                 {showRole && group.role
                   ? (
                     <h5 className='text-xs font-medium text-(--foreground-subtle)'>
-                      {group.role}
+                      {t(group.role)}
                     </h5>
                   )
                   : null}
@@ -800,9 +844,9 @@ function HiddenGoalList({
                       className='grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-2 py-2 text-xs leading-5 text-(--foreground-subtle) first:pt-0 last:pb-0'
                     >
                       <code className='w-fit rounded border border-(--border-soft) bg-black/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-4 text-(--foreground-muted)'>
-                        {option.id}
+                        {t(option.id)}
                       </code>
-                      <span>{option.text}</span>
+                      <span>{t(option.text)}</span>
                     </li>
                   ))}
                 </ul>
@@ -830,6 +874,8 @@ function JudgeScoringCard({
   scoringLabel: string
   scoringInitiallyCollapsed: boolean
 }) {
+  const t = useTranslate()
+
   const participants = intro?.source.participants ?? null
   const scoringHeading = scoringLabel === '胜负规则'
     ? '裁判与胜负规则'
@@ -840,7 +886,7 @@ function JudgeScoringCard({
     <Card data-testid='scenario-intro-card' {...tm('DA.judge-card')}>
       <CardContent className='space-y-5 pt-5'>
         <h2 className='text-xl font-bold text-(--foreground)'>
-          {scoringHeading}
+          {t(scoringHeading)}
         </h2>
         <div className='grid items-start gap-6 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)]'>
           <section
@@ -856,13 +902,13 @@ function JudgeScoringCard({
                     primary
                   >
                     <p className='text-[11px] font-medium tracking-[0.06em] text-(--foreground-muted)'>
-                      裁判
+                      {t('裁判')}
                     </p>
                     <h3 className='mt-2 text-xl font-bold text-(--foreground)'>
-                      {participants.judge.name}
+                      {t(participants.judge.name)}
                     </h3>
                     <p className='mt-1 text-xs text-(--foreground-muted)'>
-                      {participants.judge.label}
+                      {t(participants.judge.label)}
                     </p>
                   </CharacterHeading>
                   {participants.judge.paragraphs.map((paragraph) => (
@@ -870,14 +916,14 @@ function JudgeScoringCard({
                       key={paragraph}
                       className='mt-3 text-sm leading-7 text-(--foreground-subtle)'
                     >
-                      {paragraph}
+                      {t(paragraph)}
                     </p>
                   ))}
                 </div>
               )
               : (
                 <p className='rounded-md border border-dashed border-(--border-soft) px-3 py-2 text-xs text-(--foreground-muted)'>
-                  裁判说明整理中
+                  {t('裁判说明整理中')}
                 </p>
               )}
             {education?.judgePrompt
@@ -892,7 +938,7 @@ function JudgeScoringCard({
           </section>
           <ScoringRules
             initiallyCollapsed={scoringInitiallyCollapsed}
-            label={scoringLabel}
+            label={t(scoringLabel)}
             scoring={scoring}
             text={education?.scoring ?? '计分规则整理中'}
           />
@@ -922,6 +968,8 @@ function ScoringRules({
   scoring: ScenarioScoringDTO | null
   text: string
 }) {
+  const t = useTranslate()
+
   if (initiallyCollapsed) {
     return (
       <section
@@ -931,7 +979,7 @@ function ScoringRules({
         <Accordion className='divide-y-0'>
           <AccordionItem
             value='scoring-rules'
-            title={label}
+            title={t(label)}
             triggerClassName='text-lg font-semibold text-(--foreground)'
           >
             <div className='border-t border-(--border-soft) pt-3'>
@@ -948,7 +996,7 @@ function ScoringRules({
       {...tm('DA.scoring-rules')}
     >
       <h3 className='text-lg font-semibold text-(--foreground)'>
-        {label}
+        {t(label)}
       </h3>
       <div className='mt-4'>
         <ScoringContent scoring={scoring} text={text} />
@@ -964,10 +1012,12 @@ function ScoringContent({
   scoring: ScenarioScoringDTO | null
   text: string
 }) {
+  const t = useTranslate()
+
   if (!scoring) {
     return (
       <p className='whitespace-pre-line border-l-2 border-(--accent) pl-4 text-sm leading-7 text-(--foreground-subtle)'>
-        {text}
+        {t(text)}
       </p>
     )
   }
@@ -975,7 +1025,7 @@ function ScoringContent({
   return (
     <div className='space-y-5'>
       <p className='whitespace-pre-line text-sm leading-7 text-(--foreground-subtle)'>
-        {scoring.summary}
+        {t(scoring.summary)}
       </p>
       <div className='divide-y divide-(--border-soft) border-y border-(--border-soft)'>
         {scoring.items.map((item) => (
@@ -990,7 +1040,7 @@ function ScoringContent({
           key={`${index}:${note}`}
           className='whitespace-pre-line text-xs leading-6 text-(--foreground-muted)'
         >
-          {note}
+          {t(note)}
         </p>
       ))}
     </div>
@@ -998,6 +1048,8 @@ function ScoringContent({
 }
 
 function ScoreRuleRow({ item }: { item: ScenarioScoringDTO['items'][number] }) {
+  const t = useTranslate()
+
   const score = `${item.points > 0 ? '+' : item.points < 0 ? '−' : ''}${
     Math.abs(item.points)
   }`
@@ -1012,7 +1064,7 @@ function ScoreRuleRow({ item }: { item: ScenarioScoringDTO['items'][number] }) {
       {...tm('DA.score-rule-row')}
     >
       <p className='min-w-0 text-xs font-medium text-(--foreground)'>
-        {item.label}
+        {t(item.label)}
       </p>
       <span
         className={`inline-flex min-w-16 shrink-0 items-center justify-center rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${scoreClassName}`}
@@ -1036,6 +1088,8 @@ function JudgePromptDisclosure({
   note: string | null
   prompt: string
 }) {
+  const t = useTranslate()
+
   return (
     <div
       data-testid='judge-prompt'
@@ -1045,29 +1099,29 @@ function JudgePromptDisclosure({
       <Accordion className='divide-y-0'>
         <AccordionItem
           value='judge-prompt'
-          title='裁判提示词原文'
+          title={t('裁判提示词原文')}
           triggerClassName='text-xs font-medium tracking-[0.04em] text-(--foreground-muted)'
         >
           <div className='space-y-3 border-t border-(--border-soft) pt-3'>
             {model
               ? (
                 <p className='text-[11px] leading-5 text-(--foreground-muted)'>
-                  裁判／计分模型：默认 {model}，可由对局参数覆盖。
+                  {t('裁判／计分模型：默认 {0}，可由对局参数覆盖。', model)}
                 </p>
               )
               : null}
             {note
               ? (
                 <p className='text-[11px] leading-5 text-(--foreground-muted)'>
-                  {note}
+                  {t(note)}
                 </p>
               )
               : null}
             <p className='text-[11px] leading-5 text-(--foreground-muted)'>
-              以下不包含用于生成裁判内心独白的提示词。
+              {t('以下不包含用于生成裁判内心独白的提示词。')}
             </p>
             <pre className='whitespace-pre-wrap border-l-2 border-(--border-soft) pl-3 font-sans text-xs leading-6 text-(--foreground-subtle)'>
-              {prompt}
+              <ReferenceText source={prompt}/>
             </pre>
           </div>
         </AccordionItem>
@@ -1077,6 +1131,8 @@ function JudgePromptDisclosure({
 }
 
 function GateStatus({ summary }: { summary: ScenarioSummary }) {
+  const t = useTranslate()
+
   const progress = summary.gateProgress ?? null
   if (!progress) {
     return (
@@ -1084,14 +1140,14 @@ function GateStatus({ summary }: { summary: ScenarioSummary }) {
         tone={summary.gateUnlocked ? 'success' : 'info'}
         {...tm('DA.gate-status')}
       >
-        {summary.gateUnlocked ? 'PvP 已解锁' : 'PvE 阶段'}
+        {t(summary.gateUnlocked ? 'PvP 已解锁' : 'PvE 阶段')}
       </Badge>
     )
   }
   if (gateMet(progress)) {
     return (
       <Badge tone='success' {...tm('DA.gate-status')}>
-        ✓ PVP 已解锁
+        {t('✓ PVP 已解锁')}
       </Badge>
     )
   }
@@ -1101,7 +1157,7 @@ function GateStatus({ summary }: { summary: ScenarioSummary }) {
       {...tm('DA.gate-status')}
     >
       <span className='text-xs text-(--foreground-muted)'>
-        每侧各赢 ≥{progress.a.needed} 场 PVE 练习解锁 PVP
+        {t('每侧各赢 ≥{0} 场 PVE 练习解锁 PVP', progress.a.needed)}
       </span>
       {(['a', 'b'] as const).map((which) => (
         <Badge
@@ -1109,11 +1165,11 @@ function GateStatus({ summary }: { summary: ScenarioSummary }) {
           tone={sideMet(progress[which]) ? 'success' : 'info'}
           {...tm('DA.gate-side-badge')}
         >
-          {sideDisplayName(
+          {t(sideDisplayName(
             summary.id,
             which,
             which === 'a' ? summary.sideAName : summary.sideBName,
-          )} {sideProgressText(progress[which])}
+          ))} {sideProgressText(progress[which])}
           {sideMet(progress[which]) ? ' ✓' : ''}
         </Badge>
       ))}

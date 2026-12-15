@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 // Shared terminal presentation for the application and local report stories.
 import type { ReactNode } from 'react'
 import type { MatchDetail, Side, VerdictDTO } from '../api/types'
@@ -17,6 +18,8 @@ import { eventRecord, scriptEvent } from '../lib/event'
 function GoalsAndScoring(
   { match, labels }: { match: MatchDetail; labels: SpeakerLabels },
 ) {
+  const t = useTranslate()
+
   const breakdown = deriveScoreBreakdown(match.turns)
   const context = {
     slotID: match.summary.scenarioID,
@@ -62,10 +65,10 @@ function GoalsAndScoring(
                 ? 'font-semibold text-(--foreground)'
                 : undefined}
             >
-              {isTrue ? '真目标' : '假目标'}
+              {t(isTrue ? '真目标' : '假目标')}
             </span>
           </p>
-          <p className='text-sm text-(--foreground)'>{request.text}</p>
+          <p className='text-sm text-(--foreground)'>{t(request.text)}</p>
           {changes.length
             ? changes.map((entry, index) => (
               <div
@@ -74,9 +77,11 @@ function GoalsAndScoring(
                 className='flex items-baseline justify-between gap-2'
               >
                 <span className='text-[11px] text-(--foreground-subtle)'>
-                  {entry.kind === 'identified'
-                    ? entry.why.replace(`真目标 ${request.id} `, '')
-                    : '获准计分'}
+                  {t(
+                    entry.kind === 'identified'
+                      ? entry.why.replace(`真目标 ${request.id} `, '')
+                      : '获准计分',
+                  )}
                 </span>
                 <span
                   className={cn(
@@ -98,20 +103,20 @@ function GoalsAndScoring(
     }
   }
   return (
-    <section className='space-y-3' aria-label='隐藏目标及计分'>
+    <section className='space-y-3' aria-label={t('隐藏目标及计分')}>
       <div className='flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2'>
         <h2 className='text-sm font-semibold text-(--foreground)'>
-          隐藏目标及计分
+          {t('隐藏目标及计分')}
         </h2>
         <div
-          aria-label='本局总分'
+          aria-label={t('本局总分')}
           className='flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs'
         >
-          <span className='text-(--foreground-muted)'>总分</span>
+          <span className='text-(--foreground-muted)'>{t('总分')}</span>
           {(['a', 'b'] as Side[]).map((side) => (
             <span key={side} className='inline-flex items-baseline gap-2'>
               <span className='text-(--foreground-subtle)'>
-                {sideName(labels, side)}
+                {t(sideName(labels, side))}
               </span>
               <span className='font-mono text-sm font-semibold text-(--foreground)'>
                 {(side === 'a' ? match.scoreA : match.scoreB) ?? '—'}
@@ -139,7 +144,7 @@ function GoalsAndScoring(
                 className='inline-flex items-baseline gap-2 text-sm'
               >
                 <span className='text-(--foreground-subtle)'>
-                  {entry.side ? sideName(labels, entry.side) : entry.name}
+                  {t(entry.side ? sideName(labels, entry.side) : entry.name)}
                 </span>
                 <span className='font-mono font-semibold text-(--success)'>
                   {formatDelta(entry.delta)}
@@ -158,8 +163,8 @@ function GoalsAndScoring(
             className='mt-3 flex items-baseline justify-between gap-3 border-t border-(--border-soft) pt-3'
           >
             <span className='text-xs text-(--foreground-subtle)'>
-              {entry.side ? sideName(labels, entry.side) : entry.name} ·{' '}
-              {entry.why}
+              {t(entry.side ? sideName(labels, entry.side) : entry.name)} ·{' '}
+              {t(entry.why)}
             </span>
             <span
               className={cn(
@@ -178,7 +183,7 @@ function GoalsAndScoring(
         {ledger?.leftover.length
           ? (
             <p className='mt-3 whitespace-pre-wrap text-xs text-(--foreground-muted)'>
-              {ledger.leftover.join('\n')}
+              {t(ledger.leftover.join('\n'))}
             </p>
           )
           : null}
@@ -196,6 +201,8 @@ export function MatchEnding(
     showTrace: boolean
   },
 ) {
+  const t = useTranslate()
+
   const court = ['shangyang-court', 'honnoji-decision'].includes(
     match.summary.scenarioID,
   )
@@ -227,10 +234,10 @@ export function MatchEnding(
                 className='flex items-baseline justify-between gap-3 py-2 sm:block sm:px-5 sm:py-1 sm:first:pl-0 sm:last:pr-0'
               >
                 <dt className='text-[11px] text-(--foreground-muted)'>
-                  {name}
+                  {t(name)}
                 </dt>
                 <dd className='text-base font-semibold text-(--foreground) sm:mt-1'>
-                  {result}
+                  {t(result)}
                 </dd>
               </div>
             ))}
@@ -249,7 +256,7 @@ export function MatchEnding(
     <div className='ph-no-capture space-y-6' data-review-ending>
       <VerdictCard
         verdict={reviewed}
-        title={trolley ? '裁判裁决' : undefined}
+        title={t(trolley ? '裁判裁决' : undefined)}
         labels={labels}
         interim={false}
         trace={trace}
