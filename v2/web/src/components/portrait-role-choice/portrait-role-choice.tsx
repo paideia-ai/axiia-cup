@@ -210,10 +210,12 @@ export function PortraitRoleChoice({ children, roles, disabled, onSelect }: {
     const onScroll = () => {
       const rect = anchor.current?.querySelector('button')
         ?.getBoundingClientRect()
+      // Centering on touch can settle a pixel away as fonts finish loading.
+      // Compare with the opening position so real scrolling still dismisses.
       if (
         rect && origin.current && (
-          Math.abs(rect.left - origin.current.left) > 0.5 ||
-          Math.abs(rect.top - origin.current.top) > 0.5
+          Math.abs(rect.left - origin.current.left) > 1 ||
+          Math.abs(rect.top - origin.current.top) > 1
         )
       ) close()
     }

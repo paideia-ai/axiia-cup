@@ -92,7 +92,11 @@ export function MyAgentsPage() {
   }
 
   return (
-    <div className={loading ? 'space-y-6' : 'space-y-6 page-content-ready'}>
+    <div
+      className={loading
+        ? 'agent-inventory space-y-6'
+        : 'agent-inventory space-y-6 page-content-ready'}
+    >
       <div
         className='flex flex-wrap items-start justify-between gap-3'
         {...tm('MA.page-header')}

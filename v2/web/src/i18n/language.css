@@ -16,6 +16,12 @@
   #root:has(.shell-mobile-nav) .language-area {
     bottom: calc(88px + env(safe-area-inset-bottom,0px));
   }
+  /* Leave the column of press-and-hold creation buttons clear at every
+     scroll position. Keep room for the full 224px capsule on small phones. */
+  #root:has(.agent-inventory) .language-area {
+    left: max(6px, env(safe-area-inset-left,0px));
+    right: max(env(safe-area-inset-right,0px), min(100px, 100% - 230px));
+  }
 }
 /* One isolated 50px row. The two keys and the grip never shrink.
    Only the clipped credit takes the extra 94px in the English state. */
@@ -221,7 +227,7 @@ html:lang(en) .app-main .portrait-choice-anchor {
   min-width: 0;
   flex-shrink: 1;
 }
-html:lang(en) .app-main .portrait-choice-anchor > button {
+html:lang(en) .app-main .portrait-choice-anchor > button:not([aria-label]) {
   min-height: 2rem;
   height: auto;
 }
