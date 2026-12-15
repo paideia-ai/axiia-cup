@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { useLanguage } from './language'
-import { translatedReference } from './translate'
+import { useTranslation } from './language'
 
 // Read-only comparison. Keeping the source separate protects the exact text
 // used for clipboard actions, game prompts and API submissions.
 export function ReferenceText({ source }: { source: string }) {
-  const language = useLanguage()
+  const { language, reference } = useTranslation()
   const [original, setOriginal] = useState(false)
   if (language === 'zh') return source
   return (
@@ -25,7 +24,7 @@ export function ReferenceText({ source }: { source: string }) {
         </button>
       </span>
       <span lang={original ? 'zh-CN' : 'en'} translate='no'>
-        {original ? source : translatedReference(source)}
+        {original ? source : reference(source)}
       </span>
     </>
   )

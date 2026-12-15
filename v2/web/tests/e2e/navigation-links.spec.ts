@@ -251,8 +251,108 @@ async function fixtures(page: Page, options: FixtureOptions = {}) {
   return { ensures, unexpected, errors }
 }
 
+const catalogPattern = '**/assets/en-*.json'
+
+test('Chinese paints before idle loading and a pending switch can be reversed', async ({ page }) => {
+  const { errors } = await fixtures(page, { guest: true })
+  await page.addInitScript(() => {
+    globalThis.requestIdleCallback = (task) => {
+      if (performance.getEntriesByName('first-contentful-paint').length) {
+        document.body.dataset.idle = 'queued'
+      }
+      globalThis.addEventListener(
+        'run-idle',
+        () => task({ didTimeout: false, timeRemaining: () => 30 }),
+        { once: true },
+      )
+      return 1
+    }
+  })
+  let requests = 0
+  let release!: () => void
+  const hold = new Promise<void>((resolve) => release = resolve)
+  await page.route(catalogPattern, async (route) => {
+    requests++
+    await hold
+    await route.continue()
+  })
+  await page.goto('/login')
+  const chinese = page.getByRole('heading', { name: '登录' })
+  await expect(chinese).toBeVisible()
+  await expect(page.locator('body')).toHaveAttribute('data-idle', 'queued')
+  expect(requests).toBe(0)
+  const en = page.getByRole('button', { name: 'English' })
+  const zh = page.getByRole('button', { name: '中文' })
+  const email = page.locator('input[type=email]')
+  await email.fill('test@example.test')
+  const response = page.waitForResponse(catalogPattern)
+  await page.evaluate(() => globalThis.dispatchEvent(new Event('run-idle')))
+  await expect.poll(() => requests).toBe(1)
+  await en.click()
+  await expect(page.getByText('Loading…', { exact: true })).toBeVisible()
+  await zh.click()
+  release()
+  await response
+  await expect(chinese).toBeVisible()
+  await expect(zh).toHaveAttribute('aria-pressed', 'true')
+  await en.click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await expect(email).toHaveValue('test@example.test')
+  expect(requests).toBe(1)
+  expect(errors).toEqual([])
+})
+
+test('an immediate switch can retry a failed catalog without reloading', async ({ page }) => {
+  await fixtures(page, { guest: true })
+  await page.addInitScript(() => {
+    globalThis.requestIdleCallback = () => 1
+  })
+  let attempts = 0
+  await page.route(
+    catalogPattern,
+    (route) =>
+      ++attempts === 1 ? route.fulfill({ status: 503 }) : route.continue(),
+  )
+  await page.goto('/login')
+  const en = page.getByRole('button', { name: 'English' })
+  await en.click()
+  await expect(page.getByRole('alert')).toContainText('Select EN to retry')
+  await expect(page.getByRole('heading', { name: '登录' })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('axiia:language')))
+    .toBeNull()
+  await en.click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(attempts).toBe(2)
+})
+
 test.describe('language selection in the shipped app', () => {
   test.use({ locale: 'en-GB' })
+
+  test('English starts the catalog before the app bundle finishes', async ({ page }) => {
+    await fixtures(page, { guest: true })
+    let release!: () => void
+    const hold = new Promise<void>((resolve) => release = resolve)
+    let blocked = false
+    await page.route('**/assets/index-*.js', async (route) => {
+      blocked = true
+      await hold
+      await route.continue()
+    })
+    let requests = 0
+    await page.route(catalogPattern, (route) => {
+      requests++
+      return route.continue()
+    })
+    try {
+      await page.goto('/login', { waitUntil: 'commit' })
+      await expect.poll(() => blocked && requests === 1).toBe(true)
+    } finally {
+      release()
+    }
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    expect(requests).toBe(1)
+  })
 
   test('the browser default yields to a saved choice, including in other tabs', async ({ page, context }) => {
     const { errors, unexpected } = await fixtures(page, { guest: true })

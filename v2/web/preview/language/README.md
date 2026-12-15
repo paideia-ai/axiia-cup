@@ -67,13 +67,20 @@ and
 [W3C language declarations](https://www.w3.org/International/questions/qa-html-language-declarations).
 The document language is set before the first app paint.
 
-The Chinese source strings are also lookup keys. English ships as an
-independently hashed, preloaded JavaScript file. Both languages pay the initial
-transfer cost, about 85 kB gzip in this build. Later changes use in-memory
-lookups and React context, with no runtime AI calls. Use a full message and
-numbered placeholders when adding copy. Keep original IDs, links, editor
-contents, clipboards, analytics and submissions independent of the selected
-locale. Unknown strings fall back to source.
+The Chinese source strings are also lookup keys. The app and a small language
+module start in parallel. For English readers the module immediately fetches the
+independently cached JSON catalog (about 86 kB gzip). For Chinese readers the
+app waits for first contentful paint and an idle callback. Browsers without
+these APIs use a one-second delay after mount.
+
+Choosing English starts the download immediately or joins a pending request. The
+page remains usable and a later choice takes precedence. If the request fails,
+selecting EN retries it. Once loaded, switches use in-memory lookups without a
+network request or a runtime AI call.
+
+Use a full message and numbered placeholders when adding copy. Keep original
+IDs, links, editor contents, clipboards, analytics and submissions independent
+of the selected locale. Unknown strings fall back to source.
 
 ## Translation handoff
 

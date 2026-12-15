@@ -1,3 +1,18 @@
+.language-error {
+  position: fixed;
+  z-index: 21;
+  top: calc(60px + env(safe-area-inset-top,0px));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  width: max-content;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--surface-elevated);
+  font-size: 13px;
+  pointer-events: none;
+}
 .language-area {
   position: fixed;
   z-index: 21;

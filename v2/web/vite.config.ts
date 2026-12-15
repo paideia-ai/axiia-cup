@@ -11,14 +11,34 @@ const proxyTarget = process.env.AXIIA_PROXY_TARGET ?? 'http://127.0.0.1:8080'
 const remote = new URL(proxyTarget).protocol === 'https:'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), {
+    name: 'start-locale-early',
+    apply: 'build',
+    transformIndexHtml(_, { bundle }) {
+      const locale = Object.values(bundle ?? {}).find((item) =>
+        item.type === 'chunk' && item.name === 'locale'
+      )
+      if (!locale) return []
+      // The app imports this same ES module. Both script tags share one
+      // download and one evaluation, regardless of which finishes first.
+      return [{
+        tag: 'script',
+        attrs: {
+          type: 'module',
+          async: true,
+          crossorigin: true,
+          src: '/' + locale.fileName,
+        },
+        injectTo: 'head-prepend',
+      }]
+    },
+  }],
   build: {
     outDir: 'build/client',
-    // Preload with the SPA, but cache the catalog independently of app edits.
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: 'english', test: /[/\\]i18n[/\\]en\.json$/ }],
+          groups: [{ name: 'locale', test: /[/\\]i18n[/\\]catalog\.ts$/ }],
         },
       },
     },

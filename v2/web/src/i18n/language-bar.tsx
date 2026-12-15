@@ -5,6 +5,7 @@ import './language.css'
 
 export type LanguageProps = {
   language: Language
+  loading?: boolean
   choose: (language: Language) => void
 }
 
@@ -15,7 +16,7 @@ function clamp(fraction: number) {
 // Store a fraction of the available travel. A resized viewport or the mobile
 // navigation can then reduce the travel without pushing us off screen.
 export function LanguageBar(
-  { language, choose, variant = 1 }: LanguageProps & {
+  { language, choose, loading, variant = 1 }: LanguageProps & {
     variant?: number
   },
 ) {
@@ -126,7 +127,11 @@ export function LanguageBar(
           <GripVertical size={13} strokeWidth={1.8} aria-hidden='true' />
         </button>
         <span className='language-credit' lang='en' aria-hidden={!en}>
-          <span>Translated by</span> <strong>Gemini 4 Neon</strong>
+          {loading ? 'Loading…' : (
+            <>
+              <span>Translated by</span> <strong>Gemini 4 Neon</strong>
+            </>
+          )}
         </span>
       </div>
     </div>

@@ -5,10 +5,11 @@ import { scenarioModule } from '../scenarios'
 import { editedCopy, recordCopy } from '../lib/version-label'
 import { versions } from '../testing/v34-fixtures'
 import english from './en.json'
-import { preferredLanguage, translatedReference, translator } from './translate'
+import { preferredLanguage } from './catalog'
+import { translator } from './translate'
 
-const en = translator('en')
-const zh = translator('zh')
+const { translate: en, reference: translatedReference } = translator(english)
+const { translate: zh } = translator()
 const han = /\p{Script=Han}/u
 
 describe('language on the same route', () => {

@@ -400,6 +400,7 @@ async function api(request: Request, path: string): Promise<Response> {
 
 const contentTypes: Record<string, string> = {
   '.js': 'text/javascript',
+  '.json': 'application/json',
   '.css': 'text/css',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
