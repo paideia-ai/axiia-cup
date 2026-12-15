@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { ArrowDown } from 'lucide-react'
 import type { MatchDetail } from '../api/types'
 import { scriptEvent } from '../lib/event'
@@ -58,6 +59,8 @@ export function MatchResultSummary({ match, sideA, sideB, onDetails }: {
   sideB: string
   onDetails: () => void
 }) {
+  const t = useTranslate()
+
   const winner = match.summary.winner
   const outcome = winner === 'a'
     ? `${sideA}胜`
@@ -72,22 +75,22 @@ export function MatchResultSummary({ match, sideA, sideB, onDetails }: {
       {...tm('FA.result-card')}
       className='match-result-summary'
       data-winner={winner}
-      aria-label='简要对局结果'
+      aria-label={t('简要对局结果')}
     >
       <div>
-        <p className='match-summary-caption'>本局结果</p>
-        <h2 {...tm('FA.result-winner')}>{outcome}</h2>
-        {decision ? <p className='ph-no-capture'>{decision}</p> : null}
+        <p className='match-summary-caption'>{t('本局结果')}</p>
+        <h2 {...tm('FA.result-winner')}>{t(outcome)}</h2>
+        {decision ? <p className='ph-no-capture'>{t(decision)}</p> : null}
       </div>
       <div {...tm('FA.result-score')} className='match-summary-score'>
-        <span>{sideA} / {sideB}</span>
+        <span>{t(sideA)} / {t(sideB)}</span>
         <strong>
           {match.scoreA ?? '—'}
           <i>:</i>
           {match.scoreB ?? '—'}
         </strong>
         <button type='button' onClick={onDetails}>
-          查看详细裁决 <ArrowDown size={13} />
+          {t('查看详细裁决')} <ArrowDown size={13} />
         </button>
       </div>
     </section>

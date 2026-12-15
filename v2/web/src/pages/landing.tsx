@@ -1,3 +1,4 @@
+import { useLanguage, useTranslate } from '../i18n/language'
 import { ArrowRight } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -31,6 +32,9 @@ const steps = [
 ]
 
 export function LandingPage() {
+  const language = useLanguage()
+  const t = useTranslate()
+
   const location = useLocation()
   const loginUrl = authUrl('/login', location.search)
   const registerUrl = authUrl('/register', location.search)
@@ -63,7 +67,7 @@ export function LandingPage() {
                   {...tm('A.session-restoring')}
                   className='text-sm text-(--foreground-subtle)'
                 >
-                  正在恢复会话...
+                  {t('正在恢复会话...')}
                 </div>
               )
               : account
@@ -73,7 +77,7 @@ export function LandingPage() {
                   size='sm'
                   {...tm('A.header-enter-button')}
                 >
-                  进入场景
+                  {t('进入场景')}
                 </ButtonLink>
               )
               : (
@@ -83,14 +87,14 @@ export function LandingPage() {
                     to={loginUrl}
                     className='text-sm text-(--foreground-subtle) hover:text-(--foreground)'
                   >
-                    登录
+                    {t('登录')}
                   </Link>
                   <ButtonLink
                     to={registerUrl}
                     size='sm'
                     {...tm('A.header-register-button')}
                   >
-                    注册
+                    {t('注册')}
                   </ButtonLink>
                 </>
               )}
@@ -103,41 +107,43 @@ export function LandingPage() {
         >
           <div className='max-w-4xl'>
             <Badge tone='success' className='mb-8' {...tm('A.season-badge')}>
-              冬季内测进行中
+              {t('冬季内测进行中')}
             </Badge>
             <h1
               {...tm('A.tagline')}
-              className='text-5xl font-black leading-20 tracking-[-0.06em] text-white md:text-7xl'
+              className='text-5xl font-black leading-20 tracking-[-0.06em] text-white md:text-7xl [html:lang(en)_&]:text-[clamp(1.63rem,7.9vw,4.5rem)] [html:lang(en)_&]:leading-[1.1] [html:lang(en)_&]:tracking-[-0.035em]'
             >
-              用提示词打造
-              <span className='block text-(--accent)'>最强对话智能体</span>
+              {t('用提示词打造')}
+              <span className='block text-(--accent)'>
+                {t('最强对话智能体')}
+              </span>
             </h1>
             <p
               {...tm('A.pitch-intro')}
               className='mx-auto mt-6 max-w-2xl text-base leading-8 text-(--foreground-subtle) md:text-lg'
             >
-              Axiia Cup 是一个面向人文学科的 AI
-              智能体对抗赛。编写你的系统提示词，让两个 AI
-              在历史、法律、戏剧场景中展开博弈。
+              {t(
+                'Axiia Cup 是一个面向人文学科的 AI 智能体对抗赛。编写你的系统提示词，让两个 AI 在历史、法律、戏剧场景中展开博弈。',
+              )}
             </p>
             {account
               ? (
                 <div className='mt-10 flex justify-center'>
                   <ButtonLink to='/scenarios' size='lg' {...tm('A.cta-enter')}>
-                    进入场景
+                    {t('进入场景')}
                     <ArrowRight className='ml-2 h-4 w-4' />
                   </ButtonLink>
                 </div>
               )
               : !isLoading
               ? (
-                <div className='mt-10 flex justify-center gap-4'>
+                <div className='mt-10 flex justify-center gap-4 [html:lang(en)_&]:flex-wrap [html:lang(en)_&]:gap-3 [html:lang(en)_&>a]:px-4'>
                   <ButtonLink
                     to={registerUrl}
                     size='lg'
                     {...tm('A.cta-register')}
                   >
-                    立即注册
+                    {t('立即注册')}
                     <ArrowRight className='ml-2 h-4 w-4' />
                   </ButtonLink>
                   <ButtonLink
@@ -146,7 +152,7 @@ export function LandingPage() {
                     variant='secondary'
                     {...tm('A.cta-browse')}
                   >
-                    浏览场景
+                    {t('浏览场景')}
                   </ButtonLink>
                 </div>
               )
@@ -167,10 +173,10 @@ export function LandingPage() {
                   {step.n}
                 </p>
                 <h2 className='mt-4 text-base font-semibold text-white'>
-                  {step.title}
+                  {t(step.title)}
                 </h2>
                 <p className='mt-2 text-sm leading-7 text-(--foreground-subtle)'>
-                  {step.description}
+                  {t(step.description)}
                 </p>
               </div>
             ))}
@@ -192,8 +198,13 @@ export function LandingPage() {
                 ? (
                   <div {...tm('A.excerpt')}>
                     <h2 className='text-sm font-semibold tracking-[0.14em] text-(--foreground-muted) uppercase'>
-                      真实对局节选
+                      {t('真实对局节选')}
                     </h2>
+                    {language === 'en' && (
+                      <p className='mt-1 text-xs text-(--foreground-subtle)'>
+                        This excerpt appears in its original language.
+                      </p>
+                    )}
                     <div className='ph-no-capture mt-3 space-y-2 rounded-2xl border border-[rgba(255,255,255,0.08)] bg-white/2 px-5 py-4'>
                       {landing.excerpt.turns.map((turn, index) => (
                         <p
@@ -201,15 +212,18 @@ export function LandingPage() {
                           className='text-sm leading-7 text-(--foreground-subtle)'
                         >
                           <span className='mr-2 font-semibold text-white'>
-                            {turn.speaker}
+                            {t(turn.speaker)}
                           </span>
                           {turn.text}
                         </p>
                       ))}
                       <p className='pt-1 text-xs text-(--foreground-muted)'>
-                        节选自《{landing.excerpt.scenarioTitle}》· 对局
-                        #{landing
-                          .excerpt.matchID}
+                        {t(
+                          '节选自《{0}》· 对局 #{1}',
+                          t(landing.excerpt.scenarioTitle),
+                          landing
+                            .excerpt.matchID,
+                        )}
                       </p>
                     </div>
                   </div>
@@ -221,7 +235,7 @@ export function LandingPage() {
                   ? (
                     <div {...tm('A.demo-matches')}>
                       <h2 className='text-sm font-semibold tracking-[0.14em] text-(--foreground-muted) uppercase'>
-                        示范对局
+                        {t('示范对局')}
                       </h2>
                       <ul className='mt-3 space-y-2'>
                         {landing.demoMatches.map((demo) => (
@@ -231,7 +245,11 @@ export function LandingPage() {
                               to={`/matches/${demo.matchID}`}
                               className='text-sm text-(--accent) hover:underline'
                             >
-                              {demo.scenarioTitle} · 对局 #{demo.matchID}
+                              {t(
+                                '{0} · 对局 #{1}',
+                                t(demo.scenarioTitle),
+                                demo.matchID,
+                              )}
                             </Link>
                           </li>
                         ))}
@@ -244,7 +262,7 @@ export function LandingPage() {
                   ? (
                     <div {...tm('A.top-players')}>
                       <h2 className='text-sm font-semibold tracking-[0.14em] text-(--foreground-muted) uppercase'>
-                        顶尖玩家
+                        {t('顶尖玩家')}
                       </h2>
                       <ol className='mt-3 space-y-1.5'>
                         {landing.topPlayers.map((player, index) => (
@@ -262,7 +280,7 @@ export function LandingPage() {
                               </span>
                             </span>
                             <span className='tabular-nums'>
-                              {player.wins} 胜
+                              {t('{0} 胜', player.wins)}
                             </span>
                           </li>
                         ))}
@@ -273,7 +291,7 @@ export function LandingPage() {
 
                 <div {...tm('A.total-battles')}>
                   <h2 className='text-sm font-semibold tracking-[0.14em] text-(--foreground-muted) uppercase'>
-                    总对战数
+                    {t('总对战数')}
                   </h2>
                   <p
                     {...tm('A.total-battles-count')}
@@ -286,7 +304,7 @@ export function LandingPage() {
                     {...tm('A.total-battles-caption')}
                     className='mt-2 text-xs text-(--foreground-muted)'
                   >
-                    已完成并计分的对局
+                    {t('已完成并计分的对局')}
                   </p>
                 </div>
               </div>

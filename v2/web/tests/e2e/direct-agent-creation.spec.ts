@@ -502,6 +502,45 @@ for (const width of [1440, 390]) {
   }
 }
 
+test('the mobile language switch clears the press-and-hold creation buttons', async ({ page }) => {
+  await setup(page)
+  await page.goto('/my-agents')
+  const trigger = page.locator('.portrait-choice-anchor button').first()
+  const capsule = page.locator('.language-float')
+  await expect(trigger).toBeVisible()
+  for (const lang of ['zh-CN', 'en']) {
+    await page.locator('.language-buttons button[lang="' + lang + '"]').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320, 390, 640]) {
+      await page.setViewportSize({ width, height: 900 })
+      const box = (await capsule.boundingBox())!
+      const action = (await trigger.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(action.x)
+      expect(action.height).toBeGreaterThanOrEqual(44)
+    }
+    await page.setViewportSize({ width: 390, height: 900 })
+    await trigger.evaluate((button) =>
+      button.scrollIntoView({ block: 'center', behavior: 'instant' })
+    )
+    await trigger.click()
+    const choices = page.locator('.portrait-choice')
+    await expect(choices).toHaveCount(2)
+    await page.evaluate(async () => {
+      globalThis.scrollBy({ top: 1, behavior: 'instant' })
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      )
+    })
+    await expect(choices).toHaveCount(2)
+    await page.evaluate(() =>
+      globalThis.scrollBy({ top: 24, behavior: 'instant' })
+    )
+    await expect(choices).toHaveCount(0)
+  }
+})
+
 test('portrait keyboard selection and a rejected creation remain recoverable', async ({ page }) => {
   const { created, errors } = await setup(page)
   let attempts = 0

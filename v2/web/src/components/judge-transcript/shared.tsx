@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { useEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { StageGroup } from '../../lib/transcript'
@@ -96,10 +97,12 @@ export function JudgeNoteCaption(
     speechNumberOf: JudgePresentation['speechNumberOf']
   },
 ) {
+  const t = useTranslate()
+
   return (
     <p className='mb-2 text-[11px] text-(--foreground-muted)'>
-      {speechProgressLabel(speechNumberOf(step.verdict))}
-      {step.changed ? ' · 倾向变化' : ''}
+      {t(speechProgressLabel(speechNumberOf(step.verdict)))}
+      {t(step.changed ? ' · 倾向变化' : '')}
     </p>
   )
 }

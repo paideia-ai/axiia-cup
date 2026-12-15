@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import type { Side } from '../api/types'
@@ -68,6 +69,8 @@ export function JudgeTrendChart({
   connectionGap?: number
   legendPosition?: 'side' | 'stacked'
 }) {
+  const t = useTranslate()
+
   // F4：选中节拍的 key。hooks 一律声明在零节拍提前 return 之前。
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const plotContainer = useRef<HTMLDivElement>(null)
@@ -157,7 +160,7 @@ export function JudgeTrendChart({
     <div {...tm('FA.trend-chart')} className='ph-no-capture space-y-2'>
       <div className='flex flex-wrap items-baseline gap-x-3 gap-y-1'>
         <p className='text-[11px] font-semibold tracking-[0.08em] text-(--foreground-muted)'>
-          {title}
+          {t(title)}
         </p>
       </div>
       <div
@@ -182,7 +185,7 @@ export function JudgeTrendChart({
               className='inline-block h-2 w-2 rounded-full'
               style={{ background: SIDE_COLOR.a }}
             />
-            {nameA}
+            {t(nameA)}
           </span>
           <span
             className={legendPosition === 'stacked'
@@ -194,7 +197,7 @@ export function JudgeTrendChart({
               className='inline-block h-2 w-2 rounded-full'
               style={{ background: SIDE_COLOR.b }}
             />
-            {nameB}
+            {t(nameB)}
           </span>
         </div>
         <div
@@ -208,7 +211,13 @@ export function JudgeTrendChart({
             width={width}
             height={HEIGHT}
             role='group'
-            aria-label={`${title}：上为${nameA}，下为${nameB}，共 ${beats.length} 拍`}
+            aria-label={t(
+              '{0}：上为{1}，下为{2}，共 {3} 拍',
+              t(title),
+              t(nameA),
+              t(nameB),
+              beats.length,
+            )}
             className='block'
           >
             <line
@@ -243,7 +252,7 @@ export function JudgeTrendChart({
                   role='button'
                   tabIndex={0}
                   aria-pressed={isSelected}
-                  aria-label={`点选查看 ${key} 心声`}
+                  aria-label={t('点选查看 {0} 心声', t(key))}
                   onClick={() => toggleSelect(key)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -254,21 +263,23 @@ export function JudgeTrendChart({
                   style={{ cursor: 'pointer', touchAction: 'manipulation' }}
                 >
                   <title>
-                    {[
-                      `${point.step.verdict.key} · 倾向：${
-                        point.step.beat.favor ?? '—'
-                      }${
-                        point.step.beat.strength
-                          ? `（${point.step.beat.strength}）`
-                          : ''
-                      }`,
-                      point.step.beat.attention
-                        ? `最挂心：${point.step.beat.attention}`
-                        : '',
-                      excerpt(
-                        point.step.beat.os ?? point.step.beat.fallbackText,
-                      ),
-                    ].filter(Boolean).join('\n')}
+                    {t(
+                      [
+                        `${point.step.verdict.key} · 倾向：${
+                          point.step.beat.favor ?? '—'
+                        }${
+                          point.step.beat.strength
+                            ? `（${point.step.beat.strength}）`
+                            : ''
+                        }`,
+                        point.step.beat.attention
+                          ? `最挂心：${point.step.beat.attention}`
+                          : '',
+                        excerpt(
+                          point.step.beat.os ?? point.step.beat.fallbackText,
+                        ),
+                      ].filter(Boolean).join('\n'),
+                    )}
                   </title>
                   {/* F4：不可见命中圆——触控目标撑到 28px 见方。 */}
                   <circle
@@ -326,14 +337,23 @@ export function JudgeTrendChart({
           >
             <div className='flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-(--foreground-subtle)'>
               <span className='font-semibold text-(--foreground)'>
-                {selected.step.verdict.key} · 倾向：
-                {selected.step.beat.favor ?? '—'}
-                {selected.step.beat.strength
-                  ? `（${selected.step.beat.strength}）`
-                  : ''}
+                {t(
+                  '{0} · 倾向：{1}{2}',
+                  t(selected.step.verdict.key),
+                  selected.step.beat.favor ?? '—',
+                  t(
+                    selected.step.beat.strength
+                      ? `（${selected.step.beat.strength}）`
+                      : '',
+                  ),
+                )}
               </span>
               {selected.step.beat.attention
-                ? <span>最挂心：{selected.step.beat.attention}</span>
+                ? (
+                  <span>
+                    {t('最挂心：{0}', t(selected.step.beat.attention))}
+                  </span>
+                )
                 : null}
               <span className='ml-auto inline-flex items-center gap-3'>
                 <button
@@ -348,7 +368,7 @@ export function JudgeTrendChart({
                       })}
                   className='cursor-pointer font-semibold text-(--info) transition hover:opacity-80'
                 >
-                  查看心声卡
+                  {t('查看心声卡')}
                 </button>
                 <button
                   {...tm('FA.trend-close-button')}
@@ -356,14 +376,14 @@ export function JudgeTrendChart({
                   onClick={() => setSelectedKey(null)}
                   className='cursor-pointer font-semibold transition hover:text-(--foreground)'
                 >
-                  关闭
+                  {t('关闭')}
                 </button>
               </span>
             </div>
             {(selected.step.beat.os ?? selected.step.beat.fallbackText)
               ? (
                 <p className='mt-1.5 whitespace-pre-wrap text-sm italic leading-relaxed text-(--foreground)'>
-                  {selected.step.beat.os ?? selected.step.beat.fallbackText}
+                  {t(selected.step.beat.os ?? selected.step.beat.fallbackText)}
                 </p>
               )
               : null}

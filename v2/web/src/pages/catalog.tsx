@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { orderScenarios } from '../lib/scenario-order'
 import { sideStatsLine } from '../lib/side-display-name'
 import { PageLoading } from '../components/page-loading'
@@ -43,6 +44,8 @@ function newestOnline(list: ScenarioSummary[]): ScenarioSummary | null {
 }
 
 export function CatalogPage() {
+  const t = useTranslate()
+
   const { account, isLoading: authLoading } = useAuth()
   const { data, error, loading: queryLoading } = usePageQuery(
     { ...catalogQuery(account ? 'include' : 'omit'), enabled: !authLoading },
@@ -59,10 +62,10 @@ export function CatalogPage() {
     <div className={loading ? 'space-y-6' : 'space-y-6 page-content-ready'}>
       <div {...tm('D.page-header')}>
         <h1 className='text-2xl font-black tracking-tight text-(--foreground)'>
-          场景
+          {t('场景')}
         </h1>
         <p className='mt-1 text-sm text-(--foreground-subtle)'>
-          选择一个场景，为甲乙双方构建你的对话智能体。
+          {t('选择一个场景，为甲乙双方构建你的对话智能体。')}
         </p>
       </div>
 
@@ -71,7 +74,7 @@ export function CatalogPage() {
         : error
         ? (
           <p className='text-sm text-(--accent)' {...tm('D.error')}>
-            {error}
+            {t(error)}
           </p>
         )
         : (
@@ -103,7 +106,7 @@ export function CatalogPage() {
                           className='text-lg font-semibold text-(--foreground)'
                           {...tm('D.card-title')}
                         >
-                          {module?.intro?.source.title ?? scenario.title}
+                          {t(module?.intro?.source.title ?? scenario.title)}
                         </h2>
                         <div
                           className='flex flex-wrap items-center justify-end gap-1.5'
@@ -113,7 +116,8 @@ export function CatalogPage() {
                           {fresh?.id === scenario.id
                             ? (
                               <Badge tone='accent' {...tm('D.new-badge')}>
-                                <Sparkles className='mr-1 h-3 w-3' /> 新上线
+                                <Sparkles className='mr-1 h-3 w-3' />{' '}
+                                {t('新上线')}
                               </Badge>
                             )
                             : null}
@@ -123,15 +127,17 @@ export function CatalogPage() {
                             ? gateMet(scenario.gateProgress)
                               ? (
                                 <Badge tone='success' {...tm('D.gate-badge')}>
-                                  <Unlock className='mr-1 h-3 w-3' /> PVP 已解锁
+                                  <Unlock className='mr-1 h-3 w-3' />{' '}
+                                  {t('PVP 已解锁')}
                                 </Badge>
                               )
                               : (
                                 <Badge tone='info' {...tm('D.gate-badge')}>
-                                  <Lock className='mr-1 h-3 w-3' /> PVP 解锁
-                                  {' '}
-                                  {sideProgressText(scenario.gateProgress.a)}·
-                                  {sideProgressText(scenario.gateProgress.b)}
+                                  <Lock className='mr-1 h-3 w-3' /> {t(
+                                    'PVP 解锁 {0}·{1}',
+                                    sideProgressText(scenario.gateProgress.a),
+                                    sideProgressText(scenario.gateProgress.b),
+                                  )}
                                 </Badge>
                               )
                             : (
@@ -145,7 +151,7 @@ export function CatalogPage() {
                                   ? (
                                     <>
                                       <Unlock className='mr-1 h-3 w-3' />{' '}
-                                      PvP 已解锁
+                                      {t('PvP 已解锁')}
                                     </>
                                   )
                                   : (
@@ -158,7 +164,7 @@ export function CatalogPage() {
                         </div>
                       </div>
                       <p className='text-sm text-(--foreground-subtle)'>
-                        {scenario.subject}
+                        {t(scenario.subject)}
                       </p>
                       {introduction
                         ? (
@@ -166,7 +172,7 @@ export function CatalogPage() {
                             className='text-sm leading-relaxed text-(--foreground-subtle)'
                             {...tm('D.card-subject')}
                           >
-                            {introduction}
+                            {t(introduction)}
                           </p>
                         )
                         : <div className='hidden md:block' />}
@@ -180,9 +186,13 @@ export function CatalogPage() {
                           >
                             {guidance.difficulty != null
                               ? (
-                                <span title={`难度 ${guidance.difficulty} / 3`}>
-                                  难度 {DIFFICULTY_LABEL[guidance.difficulty]}
-                                  {' '}
+                                <span
+                                  title={t('难度 {0} / 3', guidance.difficulty)}
+                                >
+                                  {t(
+                                    '难度 {0}',
+                                    t(DIFFICULTY_LABEL[guidance.difficulty]),
+                                  )}
                                   <span
                                     aria-hidden='true'
                                     className='tracking-[0.12em] text-(--warning)'
@@ -196,12 +206,16 @@ export function CatalogPage() {
                               )
                               : null}
                             {guidance.minutes != null
-                              ? <span>约 {guidance.minutes} 分钟</span>
+                              ? (
+                                <span>
+                                  {t('约 {0} 分钟', guidance.minutes)}
+                                </span>
+                              )
                               : null}
                             {guidance.noviceFriendly
                               ? (
                                 <Badge tone='success' {...tm('D.novice-badge')}>
-                                  适合新手
+                                  {t('适合新手')}
                                 </Badge>
                               )
                               : null}
@@ -224,24 +238,34 @@ export function CatalogPage() {
                                 : undefined}
                             >
                               <span className='text-(--foreground-subtle)'>
-                                {factions?.catalogTitles[side] ??
-                                  (side === 'a'
-                                    ? scenario.sideAName
-                                    : scenario.sideBName)}
+                                {t(
+                                  factions?.catalogTitles[side] ??
+                                    (side === 'a'
+                                      ? scenario.sideAName
+                                      : scenario.sideBName),
+                                )}
                               </span>
-                              {label
-                                ? factions
-                                  ? `\n${
-                                    roleDescriptionLines(module, side, label)
-                                  }`
-                                  : ` · ${label}`
-                                : ''}
+                              {t(
+                                label
+                                  ? factions
+                                    ? `\n${
+                                      roleDescriptionLines(
+                                        module,
+                                        side,
+                                        t(label),
+                                      )
+                                    }`
+                                    : ` · ${t(label)}`
+                                  : '',
+                              )}
                             </p>
                           )
                         })}
                       </div>
                       <p className='text-xs leading-[1.85] text-(--foreground-muted)'>
-                        {education?.formatLabel ?? `${scenario.turnCount} 轮`}
+                        {t(
+                          education?.formatLabel ?? `${scenario.turnCount} 轮`,
+                        )}
                       </p>
                       {/* #38/#39/#54：stats 到手即点亮；缺席时保持引导式空态 */}
                       {stats
@@ -251,9 +275,9 @@ export function CatalogPage() {
                             {...tm('D.card-stats')}
                           >
                             <span className='mr-2 font-semibold tracking-[0.06em] text-(--foreground-muted)'>
-                              侧方胜率
+                              {t('侧方胜率')}
                             </span>
-                            {stats}
+                            {t(stats)}
                           </p>
                         )
                         : (
@@ -261,7 +285,7 @@ export function CatalogPage() {
                             className='rounded-md border border-dashed border-(--border-soft) px-3 py-2 text-xs text-(--foreground-muted)'
                             {...tm('D.card-stats-empty')}
                           >
-                            数据积累中
+                            {t('数据积累中')}
                           </p>
                         )}
                     </CardContent>
@@ -275,7 +299,7 @@ export function CatalogPage() {
                   className='text-sm text-(--foreground-subtle)'
                   {...tm('D.empty')}
                 >
-                  暂无场景。
+                  {t('暂无场景。')}
                 </p>
               )
               : null}

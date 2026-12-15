@@ -1,3 +1,4 @@
+import { useLocale, useTranslate } from '../i18n/language'
 import { buildSpeechNumbers, speechNumberBefore } from '../lib/speech-numbering'
 import {
   EmotionPlaybackProvider,
@@ -105,6 +106,9 @@ export function MatchDetailPage() {
 function MatchDetailContent(
   { query }: { query: ReturnType<typeof useMatchDetailQuery> },
 ) {
+  const t = useTranslate()
+  const locale = useLocale()
+
   const { matchId = '' } = useParams()
   const matchID = Number(matchId)
   const location = useLocation()
@@ -414,10 +418,10 @@ function MatchDetailContent(
           className='rounded-xl border border-(--border-soft) bg-white/2 px-6 py-8 text-center text-sm'
         >
           <p className='font-semibold text-(--foreground)'>
-            {error ?? '对局不存在'}
+            {t(error ?? '对局不存在')}
           </p>
           <p className='mt-2 text-(--foreground-subtle)'>
-            该对局可能已被删除或链接无效。
+            {t('该对局可能已被删除或链接无效。')}
           </p>
         </div>
       </div>
@@ -450,7 +454,7 @@ function MatchDetailContent(
             )
             : (
               <VerdictCard
-                title={isTrolley ? '裁判裁决' : undefined}
+                title={t(isTrolley ? '裁判裁决' : undefined)}
                 verdict={verdict}
                 labels={labels}
                 interim={false}
@@ -478,15 +482,17 @@ function MatchDetailContent(
     return (
       <VerdictCard
         key={verdict.key}
-        title={isCourtOrCouncil && isInquiryChannel(verdict.key)
-          ? (() => {
-            const speaker = data.turns.find((turn) =>
-              turn.seq === verdict.afterSeq && isInquiryChannel(turn.channel)
-            )?.speaker
-            const side = verdict.key === 'inquiry-a' ? sideA : sideB
-            return `问询：${speaker ? speakerName(labels, speaker) : side}`
-          })()
-          : undefined}
+        title={t(
+          isCourtOrCouncil && isInquiryChannel(verdict.key)
+            ? (() => {
+              const speaker = data.turns.find((turn) =>
+                turn.seq === verdict.afterSeq && isInquiryChannel(turn.channel)
+              )?.speaker
+              const side = verdict.key === 'inquiry-a' ? sideA : sideB
+              return `问询：${speaker ? speakerName(labels, speaker) : side}`
+            })()
+            : undefined,
+        )}
         verdict={verdict}
         labels={labels}
         interim
@@ -653,7 +659,7 @@ function MatchDetailContent(
         )
         : (
           <p key={index} className='text-sm text-(--foreground-muted)'>
-            本阶段尚无记录。
+            {t('本阶段尚无记录。')}
           </p>
         )
     })
@@ -695,7 +701,7 @@ function MatchDetailContent(
           ? (
             <section
               className='transcript-final-section space-y-5'
-              aria-label='整局裁决'
+              aria-label={t('整局裁决')}
               id={!finalVerdict && consolidatedEnding
                 ? 'match-scoring'
                 : undefined}
@@ -723,12 +729,12 @@ function MatchDetailContent(
         {...tm('FA.section-empty')}
         className='text-sm text-(--foreground-muted)'
       >
-        {replaying ? '回放即将开始…' : '暂无回合。'}
+        {t(replaying ? '回放即将开始…' : '暂无回合。')}
       </p>
     )
     : (
       <p {...tm('FA.live-empty')} className='text-sm text-(--foreground-muted)'>
-        {live ? '对局即将开始…' : '暂无回合。'}
+        {t(live ? '对局即将开始…' : '暂无回合。')}
       </p>
     )
 
@@ -746,7 +752,7 @@ function MatchDetailContent(
                 {...tm('FA.dialogue-heading')}
                 className='text-sm font-semibold text-(--foreground)'
               >
-                {replaying ? '对话重演' : '对话全文'}
+                {t(replaying ? '对话重演' : '对话全文')}
               </h2>
             )}
             <JudgeDialogue
@@ -801,13 +807,13 @@ function MatchDetailContent(
                   {...tm('FA.dialogue-heading')}
                   className='text-sm font-semibold text-(--foreground)'
                 >
-                  {replaying ? '对话重演' : '对话全文'}
+                  {t(replaying ? '对话重演' : '对话全文')}
                 </h2>
               )
               : section.kind === 'inquiry' && !hasNumberedStages
               ? (
                 <h2 className='text-sm font-semibold text-(--foreground)'>
-                  问询
+                  {t('问询')}
                 </h2>
               )
               : null}
@@ -834,7 +840,7 @@ function MatchDetailContent(
           {...tm('FA.live-dialogue-heading')}
           className='text-sm font-semibold text-(--foreground)'
         >
-          对话
+          {t('对话')}
         </h2>
       )}
       {renderReportSections()}
@@ -880,7 +886,7 @@ function MatchDetailContent(
     new Date(data.summary.createdAt * 1000).toDateString() ===
       new Date(data.summary.finishedAt * 1000).toDateString()
   const compactTime = (epochSeconds: number, timeOnly = false) =>
-    new Date(epochSeconds * 1000).toLocaleString('zh-CN', {
+    new Date(epochSeconds * 1000).toLocaleString(locale, {
       ...(!timeOnly && { month: 'numeric', day: 'numeric' } as const),
       hour: '2-digit',
       minute: '2-digit',
@@ -914,7 +920,7 @@ function MatchDetailContent(
         {debugNotice && debug && !replaying
           ? (
             <div className='fixed bottom-24 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-lg border border-(--border) bg-(--surface-elevated) px-4 py-3 text-sm shadow-xl md:bottom-8'>
-              Chain-of-thought 已显示
+              {t('Chain-of-thought 已显示')}
             </div>
           )
           : null}
@@ -925,35 +931,48 @@ function MatchDetailContent(
             {...tm('FA.page-title')}
             className='text-2xl font-black tracking-tight text-(--foreground)'
           >
-            对战 #{data.summary.id}
+            {t('对战 #{0}', data.summary.id)}
           </h1>
           <p
             {...tm('FA.match-subtitle')}
             className='mt-1 text-sm text-(--foreground-subtle)'
           >
-            {data.summary.scenarioTitle}
-            {data.summary.scenarioID === 'honnoji-decision'
-              ? ` · ${sideA} 对${sideB}`
-              : null}
+            {t(data.summary.scenarioTitle)}
+            {t(
+              data.summary.scenarioID === 'honnoji-decision'
+                ? ` · ${sideA} 对${sideB}`
+                : null,
+            )}
           </p>
+          {locale === 'en' && (
+            <p className='mt-1 text-xs text-(--foreground-subtle)'>
+              Dialogue and judge responses appear in their original language.
+            </p>
+          )}
           {data.summary.createdAt != null || data.summary.finishedAt != null
             ? (
               <p
                 {...tm('FA.time-meta')}
                 className='mt-0.5 text-xs text-(--foreground-muted)'
               >
-                {data.summary.createdAt != null
-                  ? `发起 ${compactTime(data.summary.createdAt)}`
-                  : null}
-                {data.summary.createdAt != null &&
+                {t(
+                  data.summary.createdAt != null
+                    ? `发起 ${compactTime(data.summary.createdAt)}`
+                    : null,
+                )}
+                {t(
+                  data.summary.createdAt != null &&
                     data.summary.finishedAt != null
-                  ? ' · '
-                  : null}
-                {data.summary.finishedAt != null
-                  ? `完局 ${
-                    compactTime(data.summary.finishedAt, finishedSameDay)
-                  }`
-                  : null}
+                    ? ' · '
+                    : null,
+                )}
+                {t(
+                  data.summary.finishedAt != null
+                    ? `完局 ${
+                      compactTime(data.summary.finishedAt, finishedSameDay)
+                    }`
+                    : null,
+                )}
               </p>
             )
             : null}
@@ -967,7 +986,7 @@ function MatchDetailContent(
             // B1 · 08-10：回放中强制隐藏 debug 层——开关禁用（aria-disabled
             // 而非 disabled，让 title 提示可悬停出现），退出回放后恢复原值。
             aria-disabled={replaying}
-            title={replaying ? '回放中不可用' : undefined}
+            title={t(replaying ? '回放中不可用' : undefined)}
             onClick={() => {
               if (!replaying) {
                 setDebug(!debug)
@@ -979,7 +998,7 @@ function MatchDetailContent(
               replaying && 'cursor-not-allowed opacity-45',
             )}
           >
-            调试模式
+            {t('调试模式')}
             <span
               className={cn(
                 'inline-flex h-4 w-7 items-center rounded-full transition-colors',
@@ -1002,7 +1021,7 @@ function MatchDetailContent(
                 onClick={replay.start}
                 className='inline-flex cursor-pointer items-center rounded-full border border-(--border) px-3 py-1.5 text-xs font-semibold text-(--foreground-subtle) transition hover:border-(--foreground-muted) hover:text-(--foreground)'
               >
-                回放
+                {t('回放')}
               </button>
             )
             : null}
@@ -1010,7 +1029,7 @@ function MatchDetailContent(
           {challengeLeg != null
             ? (
               <Badge {...tm('FA.challenge-leg-badge')} tone='accent'>
-                约战{challengeLeg === 1 ? '①' : '②'}
+                {t('约战{0}', challengeLeg === 1 ? '①' : '②')}
               </Badge>
             )
             : null}
@@ -1022,8 +1041,11 @@ function MatchDetailContent(
                 className='text-xs font-semibold text-(--accent) underline-offset-2 hover:underline'
               >
                 {/* F7：互链旁标注另一场的结果，两场胜负一屏看全。 */}
-                查看另一场（{challengeLeg === 1 ? '②' : '①'}
-                {siblingOutcome != null ? `：${siblingOutcome}` : ''}）→
+                {t(
+                  '查看另一场（{0}{1}）→',
+                  t(challengeLeg === 1 ? '②' : '①'),
+                  t(siblingOutcome != null ? `：${siblingOutcome}` : ''),
+                )}
               </Link>
             )
             : null}
@@ -1035,7 +1057,7 @@ function MatchDetailContent(
                 href='#first-battle-journey'
                 className='text-xs font-semibold text-(--accent) underline-offset-2 hover:underline'
               >
-                首战旅程 ↓
+                {t('首战旅程 ↓')}
               </a>
             )
             : null}
@@ -1046,17 +1068,21 @@ function MatchDetailContent(
             ? (
               // 回放中不剧透胜负——结果徽章换成中性的回放态。
               replaying
-                ? <Badge {...tm('FA.status-badge')} tone='info'>回放中</Badge>
+                ? (
+                  <Badge {...tm('FA.status-badge')} tone='info'>
+                    {t('回放中')}
+                  </Badge>
+                )
                 : (
                   // F7：徽记与结果卡同一口径（outcomeCopy）。
                   <Badge {...tm('FA.status-badge')} tone='success'>
-                    {outcome ?? '已结束'}
+                    {t(outcome ?? '已结束')}
                   </Badge>
                 )
             )
             : (
               <Badge {...tm('FA.status-badge')} tone='warning'>
-                {stream.connected ? '直播中' : '进行中'}
+                {t(stream.connected ? '直播中' : '进行中')}
               </Badge>
             )}
         </div>
@@ -1151,7 +1177,7 @@ function MatchDetailContent(
               ? (
                 <div {...tm('FA.hidden-goal-section')} className='space-y-3'>
                   <h2 className='text-sm font-semibold text-(--foreground)'>
-                    隐藏目标
+                    {t('隐藏目标')}
                   </h2>
                   <div className='ph-no-capture grid gap-3 md:grid-cols-2'>
                     {(['a', 'b'] as const)
@@ -1184,7 +1210,7 @@ function MatchDetailContent(
                     tabIndex={-1}
                     className='text-sm font-semibold text-(--foreground)'
                   >
-                    计分推导
+                    {t('计分推导')}
                   </h2>
                   {breakdown == null && !ledger
                     ? (
@@ -1192,7 +1218,7 @@ function MatchDetailContent(
                         {...tm('FA.scoring-empty')}
                         className='rounded-xl border border-dashed border-(--border) px-4 py-5 text-center text-sm text-(--foreground-muted)'
                       >
-                        此场景暂未提供计分明细
+                        {t('此场景暂未提供计分明细')}
                       </div>
                     )
                     : (
@@ -1200,7 +1226,7 @@ function MatchDetailContent(
                         <CardContent className='ph-no-capture space-y-3 pt-5'>
                           {breakdown?.trueRequests
                             ? (
-                              <LedgerLine label='真目标'>
+                              <LedgerLine label={t('真目标')}>
                                 <div
                                   {...tm('FA.ledger-true-request')}
                                   className='flex flex-wrap gap-x-4 gap-y-1'
@@ -1208,7 +1234,7 @@ function MatchDetailContent(
                                   {Object.entries(breakdown.trueRequests).map(
                                     ([side, id]) => (
                                       <span key={side}>
-                                        {speakerName(labels, side)}{' '}
+                                        {t(speakerName(labels, side))}{' '}
                                         <span className='font-mono'>{id}</span>
                                       </span>
                                     ),
@@ -1219,7 +1245,7 @@ function MatchDetailContent(
                             : null}
                           {breakdown?.guesses
                             ? (
-                              <LedgerLine label='对方猜测'>
+                              <LedgerLine label={t('对方猜测')}>
                                 <div
                                   {...tm('FA.ledger-guesses')}
                                   className='flex flex-wrap gap-x-4 gap-y-1'
@@ -1227,9 +1253,12 @@ function MatchDetailContent(
                                   {Object.entries(breakdown.guesses).map(
                                     ([side, guess]) => (
                                       <span key={side}>
-                                        {speakerName(labels, side)} 猜{' '}
+                                        {t(
+                                          '{0} 猜',
+                                          t(speakerName(labels, side)),
+                                        )}
                                         <span className='font-mono'>
-                                          {guess}
+                                          {t(guess)}
                                         </span>
                                       </span>
                                     ),
@@ -1240,7 +1269,7 @@ function MatchDetailContent(
                             : null}
                           {breakdown?.rulings
                             ? (
-                              <LedgerLine label='准驳结果'>
+                              <LedgerLine label={t('准驳结果')}>
                                 <div
                                   {...tm('FA.ledger-rulings')}
                                   className='flex flex-wrap gap-1.5'
@@ -1256,7 +1285,7 @@ function MatchDetailContent(
                                         }`}
                                       >
                                         <span className='font-mono'>{id}</span>
-                                        {decision}
+                                        {t(decision)}
                                       </span>
                                     ),
                                   )}
@@ -1271,7 +1300,7 @@ function MatchDetailContent(
                           }
                           {parsed != null && parsed.items.length > 0
                             ? (
-                              <LedgerLine label='得分账'>
+                              <LedgerLine label={t('得分账')}>
                                 <div
                                   {...tm('FA.ledger-table')}
                                   className='space-y-1.5'
@@ -1284,10 +1313,10 @@ function MatchDetailContent(
                                     >
                                       <span className='min-w-0 text-sm text-(--foreground-subtle)'>
                                         <span className='font-semibold text-(--foreground)'>
-                                          {item.name}
+                                          {t(item.name)}
                                         </span>
                                         {' · '}
-                                        <span>{item.why}</span>
+                                        <span>{t(item.why)}</span>
                                         {item.kind === 'identified'
                                           ? (
                                             <span
@@ -1296,7 +1325,7 @@ function MatchDetailContent(
                                               )}
                                               className='ml-1.5 inline-flex items-center rounded-md bg-[rgba(224,74,47,0.14)] px-1.5 py-0.5 text-[10px] font-semibold text-(--accent)'
                                             >
-                                              被识破扣分
+                                              {t('被识破扣分')}
                                             </span>
                                           )
                                           : null}
@@ -1321,7 +1350,13 @@ function MatchDetailContent(
                                         {...tm('FA.ledger-subtotal')}
                                         className='border-t border-(--border-soft) pt-1.5 text-xs text-(--foreground-subtle)'
                                       >
-                                        {`小计 ${sideA} ${parsed.subtotals.a} · ${sideB} ${parsed.subtotals.b}`}
+                                        {t(
+                                          '小计 {0} {1} · {2} {3}',
+                                          t(sideA),
+                                          parsed.subtotals.a,
+                                          t(sideB),
+                                          parsed.subtotals.b,
+                                        )}
                                       </p>
                                     )
                                     : null}
@@ -1333,9 +1368,13 @@ function MatchDetailContent(
                                     {...tm('FA.ledger-total')}
                                     className='text-sm font-semibold text-(--foreground)'
                                   >
-                                    {`合计 ${sideA} ${data.scoreA ?? '—'} : ${
-                                      data.scoreB ?? '—'
-                                    } ${sideB}`}
+                                    {t(
+                                      '合计 {0} {1} : {2} {3}',
+                                      t(sideA),
+                                      data.scoreA ?? '—',
+                                      data.scoreB ?? '—',
+                                      t(sideB),
+                                    )}
                                   </p>
                                   {parsed.leftover.length > 0
                                     ? (
@@ -1343,7 +1382,7 @@ function MatchDetailContent(
                                         {...tm('FA.ledger-prose')}
                                         className='whitespace-pre-wrap pt-1 text-xs leading-relaxed text-(--foreground-muted)'
                                       >
-                                        {parsed.leftover.join('\n')}
+                                        {t(parsed.leftover.join('\n'))}
                                       </p>
                                     )
                                     : null}
@@ -1353,14 +1392,14 @@ function MatchDetailContent(
                             : ledger || breakdown?.scoreA != null ||
                                 breakdown?.scoreB != null
                             ? (
-                              <LedgerLine label='得分账'>
+                              <LedgerLine label={t('得分账')}>
                                 {ledger
                                   ? (
                                     <p
                                       {...tm('FA.ledger-prose')}
                                       className='whitespace-pre-wrap text-xs leading-relaxed text-(--foreground-subtle)'
                                     >
-                                      {ledger}
+                                      {t(ledger)}
                                     </p>
                                   )
                                   : (
@@ -1368,8 +1407,9 @@ function MatchDetailContent(
                                       {...tm('FA.ledger-total')}
                                       className='text-sm text-(--foreground)'
                                     >
-                                      {sideA} {breakdown?.scoreA ?? '—'} :{' '}
-                                      {breakdown?.scoreB ?? '—'} {sideB}
+                                      {t(sideA)} {breakdown?.scoreA ?? '—'} :
+                                      {' '}
+                                      {breakdown?.scoreB ?? '—'} {t(sideB)}
                                     </p>
                                   )}
                               </LedgerLine>
@@ -1403,12 +1443,15 @@ function MatchDetailContent(
                 <Card {...tm('FA.offstage-card')}>
                   <CardContent className='ph-no-capture space-y-2 pt-5'>
                     <h2 className='text-sm font-semibold text-(--foreground)'>
-                      幕后
+                      {t('幕后')}
                     </h2>
                     {offstage.map((bubble) => (
                       <div key={bubble.speaker}>
                         <p className='text-sm text-(--foreground-subtle)'>
-                          {speakerName(labels, bubble.speaker)} 正在推演…
+                          {t(
+                            '{0} 正在推演…',
+                            t(speakerName(labels, bubble.speaker)),
+                          )}
                         </p>
                         {debug
                           ? <ReasoningFold text={bubble.reasoning} streaming />
@@ -1429,7 +1472,7 @@ function MatchDetailContent(
                     {...tm('FA.live-dialogue-heading')}
                     className='text-sm font-semibold text-(--foreground)'
                   >
-                    对话
+                    {t('对话')}
                   </h2>
                   {tabPlan
                     ? renderTabbedTranscript()
@@ -1443,7 +1486,7 @@ function MatchDetailContent(
             {finalVerdict
               ? (
                 <VerdictCard
-                  title={isTrolley ? '裁判裁决' : undefined}
+                  title={t(isTrolley ? '裁判裁决' : undefined)}
                   verdict={finalVerdict}
                   labels={labels}
                   interim={false}
@@ -1456,7 +1499,13 @@ function MatchDetailContent(
                         {...tm('FA.live-score-line')}
                         className='text-sm text-(--foreground-subtle)'
                       >
-                        比分 {sideA} {data.scoreA} : {data.scoreB} {sideB}
+                        {t(
+                          '比分 {0} {1} : {2} {3}',
+                          t(sideA),
+                          data.scoreA,
+                          data.scoreB,
+                          t(sideB),
+                        )}
                       </p>
                     )
                     : null}
@@ -1466,7 +1515,7 @@ function MatchDetailContent(
                         {...tm('FA.live-ledger')}
                         className='whitespace-pre-wrap text-xs text-(--foreground-muted)'
                       >
-                        {ledger}
+                        {t(ledger)}
                       </p>
                     )
                     : null}
@@ -1492,7 +1541,7 @@ function MatchDetailContent(
             {...tm('FA.match-error')}
             className='ph-no-capture text-sm text-(--accent)'
           >
-            对战错误：{data.error}
+            {t('对战错误：{0}', t(data.error))}
           </p>
         )
         : null}
@@ -1523,6 +1572,8 @@ function FirstBattleJourney({
   scenarioID: string
   participants: MatchParticipantsDTO | null
 }) {
+  const t = useTranslate()
+
   const mine: { agentID: number | null; side: Side } | null =
     participants?.a.isMine
       ? { agentID: participants.a.agentID ?? null, side: 'a' }
@@ -1547,15 +1598,15 @@ function FirstBattleJourney({
       className='space-y-3 pt-2'
     >
       <h2 className='text-sm font-semibold text-(--foreground)'>
-        首战打完，接下来
+        {t('首战打完，接下来')}
       </h2>
       <div className='grid gap-3 sm:grid-cols-3'>
         <div {...tm('FA.journey-next-round')} className={cellClass}>
           <p className='text-base font-bold text-(--foreground)'>
-            通往下一轮 →
+            {t('通往下一轮 →')}
           </p>
           <p className='flex-1 text-xs text-(--foreground-muted)'>
-            回到智能体主页，改一版策略、从「出战」面板再打一场。
+            {t('回到智能体主页，改一版策略、从「出战」面板再打一场。')}
           </p>
           <ButtonLink
             to={agentPath}
@@ -1563,13 +1614,15 @@ function FirstBattleJourney({
             size='sm'
             variant='secondary'
           >
-            再战一场
+            {t('再战一场')}
           </ButtonLink>
         </div>
         <div {...tm('FA.journey-opposite')} className={cellClass}>
-          <p className='text-base font-bold text-(--foreground)'>解锁对侧</p>
+          <p className='text-base font-bold text-(--foreground)'>
+            {t('解锁对侧')}
+          </p>
           <p className='flex-1 text-xs text-(--foreground-muted)'>
-            换个立场再打——为另一方创建智能体，两侧都练过才解锁玩家约战。
+            {t('换个立场再打——为另一方创建智能体，两侧都练过才解锁玩家约战。')}
           </p>
           {oppositeSide != null
             ? (
@@ -1580,7 +1633,7 @@ function FirstBattleJourney({
                 marker={tm('FA.journey-opposite-button')['data-tm']}
                 variant='secondary'
               >
-                去创建对侧
+                {t('去创建对侧')}
               </SideEntryAction>
             )
             : (
@@ -1590,16 +1643,18 @@ function FirstBattleJourney({
                 size='sm'
                 variant='secondary'
               >
-                去场景页选侧
+                {t('去场景页选侧')}
               </ButtonLink>
             )}
         </div>
         <div {...tm('FA.journey-pvp')} className={cellClass}>
           <p className='text-base font-bold text-(--foreground)'>
-            通往 PVP →
+            {t('通往 PVP →')}
           </p>
           <p className='flex-1 text-xs text-(--foreground-muted)'>
-            每侧各赢下 NPC 练习即解锁玩家约战——进度在「出战」面板随时可看。
+            {t(
+              '每侧各赢下 NPC 练习即解锁玩家约战——进度在「出战」面板随时可看。',
+            )}
           </p>
           <ButtonLink
             to={agentPath}
@@ -1607,7 +1662,7 @@ function FirstBattleJourney({
             size='sm'
             variant='secondary'
           >
-            查看解锁进度
+            {t('查看解锁进度')}
           </ButtonLink>
         </div>
       </div>
@@ -1616,7 +1671,7 @@ function FirstBattleJourney({
       <Card {...tm('FA.journey-modes-card')}>
         <CardContent className='space-y-3 pt-5'>
           <p className='text-sm font-semibold text-(--foreground)'>
-            选择下一次构建方式
+            {t('选择下一次构建方式')}
           </p>
           <div className='grid gap-2 sm:grid-cols-3'>
             {([
@@ -1639,12 +1694,12 @@ function FirstBattleJourney({
                       to={`/agents/${mine.agentID}/build?init=${tool}`}
                       className='inline-flex min-h-11 items-center text-sm font-semibold text-(--accent) underline-offset-2 hover:underline'
                     >
-                      {name}
+                      {t(name)}
                     </Link>
                   )
-                  : <p className='text-sm font-semibold'>{name}</p>}
+                  : <p className='text-sm font-semibold'>{t(name)}</p>}
                 <p className='mt-0.5 text-xs text-(--foreground-muted)'>
-                  {blurb}
+                  {t(blurb)}
                 </p>
               </div>
             ))}
@@ -1654,7 +1709,9 @@ function FirstBattleJourney({
               {...tm('FA.journey-modes-hint')}
               className='text-xs text-(--foreground-muted)'
             >
-              两个辅助入口在首版和已有版本后都保留；版本管理与出战回到智能体主页。
+              {t(
+                '两个辅助入口在首版和已有版本后都保留；版本管理与出战回到智能体主页。',
+              )}
             </p>
             {mine?.agentID != null
               ? (
@@ -1663,7 +1720,7 @@ function FirstBattleJourney({
                   to={`/agents/${mine.agentID}/build`}
                   className='text-xs font-semibold text-(--accent) underline-offset-2 hover:underline'
                 >
-                  去构建器继续写策略 →
+                  {t('去构建器继续写策略 →')}
                 </Link>
               )
               : null}
@@ -1685,6 +1742,8 @@ function ParticipantCard({
   sideLabel: string
   participant: MatchParticipantDTO
 }) {
+  const t = useTranslate()
+
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState(false)
   const copyID = async () => {
@@ -1700,7 +1759,9 @@ function ParticipantCard({
     }
   }
   const identityHref = participantIdentityPath(scenarioID, matchID, participant)
-  const name = participantName(participant)
+  const name = participant.agentID == null
+    ? t(participantName(participant))
+    : participantName(participant)
   return (
     <div
       {...tm('FA.participant-card')}
@@ -1710,15 +1771,15 @@ function ParticipantCard({
         <Link
           {...tm('FA.participant-link')}
           to={identityHref}
-          aria-label={`${sideLabel} · ${name}，${
-            participant.isMine ? '打开我的智能体主页' : '打开智能体资料'
+          aria-label={`${t(sideLabel)} · ${name}${t('，')}${
+            t(participant.isMine ? '打开我的智能体主页' : '打开智能体资料')
           }`}
           className='absolute -inset-px z-10 rounded-xl transition hover:bg-white/3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)'
         />
       )}
       <div className='flex flex-wrap items-center gap-2'>
         <Badge {...tm('FA.participant-side-badge')} tone='info'>
-          {sideLabel}
+          {t(sideLabel)}
         </Badge>
         <span className='min-w-0 max-w-full wrap-anywhere text-sm text-(--foreground)'>
           <span
@@ -1733,8 +1794,8 @@ function ParticipantCard({
         {participant.agentID != null && (
           <span className='ph-no-capture'>
             {participant.isMine
-              ? '我的智能体'
-              : participant.ownerDisplayName || '其他玩家'}
+              ? t('我的智能体')
+              : participant.ownerDisplayName || t('其他玩家')}
           </span>
         )}
         {participant.modelID
@@ -1758,7 +1819,7 @@ function ParticipantCard({
               {copied
                 ? <Check className='h-3 w-3 text-(--success)' />
                 : <Copy className='h-3 w-3' />}
-              {copied ? '已复制' : '复制约战 ID'}
+              {t(copied ? '已复制' : '复制约战 ID')}
             </button>
           )
           : participant.presetKey != null
@@ -1774,7 +1835,7 @@ function ParticipantCard({
       </div>
       {copyError && (
         <p role='status' className='mt-2 text-xs text-(--foreground-subtle)'>
-          复制失败，请进入智能体版本页查看约战 ID。
+          {t('复制失败，请进入智能体版本页查看约战 ID。')}
         </p>
       )}
     </div>
@@ -1789,10 +1850,12 @@ function LedgerLine({
   label: string
   children: ReactNode
 }) {
+  const t = useTranslate()
+
   return (
     <div className='flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4'>
       <p className='w-20 shrink-0 text-[11px] font-semibold tracking-[0.08em] text-(--foreground-muted)'>
-        {label}
+        {t(label)}
       </p>
       <div className='min-w-0 flex-1 text-sm text-(--foreground)'>
         {children}
@@ -1819,6 +1882,8 @@ function HiddenGoalCard({
   items: LedgerItem[]
   total: number | null
 }) {
+  const t = useTranslate()
+
   const other: Side = side === 'a' ? 'b' : 'a'
   const trueApprovedItem = items.find((item) => item.kind === 'trueApproved') ??
     null
@@ -1836,49 +1901,56 @@ function HiddenGoalCard({
       className='space-y-2.5 rounded-xl border border-(--border-soft) bg-white/2 px-4 py-4'
     >
       <p className='text-[11px] font-semibold tracking-[0.08em] text-(--foreground-muted)'>
-        {name}
+        {t(name)}
       </p>
-      <LedgerLine label='真目标'>
+      <LedgerLine label={t('真目标')}>
         <span className='font-mono'>
           {breakdown.trueRequests?.[side] ?? '—'}
         </span>
       </LedgerLine>
-      <LedgerLine label='是否达成'>
+      <LedgerLine label={t('是否达成')}>
         {achieved === true
           ? (
             <span className='text-(--success)'>
-              {trueApprovedItem != null
-                ? `已达成（真请求获准 ${formatDelta(trueApprovedItem.delta)}）`
-                : '已达成'}
+              {t(
+                trueApprovedItem != null
+                  ? `已达成（真请求获准 ${
+                    formatDelta(trueApprovedItem.delta)
+                  }）`
+                  : '已达成',
+              )}
             </span>
           )
           : achieved === false
-          ? <span className='text-(--foreground-subtle)'>未达成</span>
+          ? <span className='text-(--foreground-subtle)'>{t('未达成')}</span>
           : unknown}
       </LedgerLine>
-      <LedgerLine label='对手猜了什么'>
+      <LedgerLine label={t('对手猜了什么')}>
         {oppGuess != null
           ? (
             <span>
-              {otherName} 猜 <span className='font-mono'>{oppGuess}</span>
+              {t('{0} 猜', t(otherName))}{' '}
+              <span className='font-mono'>{t(oppGuess)}</span>
             </span>
           )
           : unknown}
       </LedgerLine>
-      <LedgerLine label='是否被识破'>
+      <LedgerLine label={t('是否被识破')}>
         {identified === true
           ? (
             <span className='font-semibold text-(--accent)'>
-              {identifiedItem != null
-                ? `被识破 ${formatDelta(identifiedItem.delta)}`
-                : '被识破'}
+              {t(
+                identifiedItem != null
+                  ? `被识破 ${formatDelta(identifiedItem.delta)}`
+                  : '被识破',
+              )}
             </span>
           )
           : identified === false
-          ? <span className='text-(--success)'>未被识破</span>
+          ? <span className='text-(--success)'>{t('未被识破')}</span>
           : unknown}
       </LedgerLine>
-      <LedgerLine label='得分变化'>
+      <LedgerLine label={t('得分变化')}>
         {total != null
           ? (
             <span className='font-black text-(--foreground)'>

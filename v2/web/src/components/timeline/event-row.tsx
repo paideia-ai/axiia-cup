@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import type { ReactNode } from 'react'
 
 import type { TurnDTO } from '../../api/types'
@@ -35,6 +36,8 @@ function SceneRow({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const actor = eventString(event, 'actor')
   const text = eventString(event, 'text') ?? ''
   return (
@@ -42,7 +45,7 @@ function SceneRow({
       {actor
         ? (
           <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-            {speakerName(labels, actor)}
+            {t(speakerName(labels, actor))}
           </p>
         )
         : null}
@@ -50,7 +53,7 @@ function SceneRow({
         {...tm('FA.event-scene')}
         className='mt-1 whitespace-pre-wrap text-sm text-(--foreground-subtle)'
       >
-        {text}
+        {t(text)}
       </p>
     </Narration>
   )
@@ -63,6 +66,8 @@ function OrderRow({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const actor = eventString(event, 'actor')
   const first = eventString(event, 'first')
   const second = eventString(event, 'second')
@@ -72,15 +77,18 @@ function OrderRow({
       className='rounded-lg border border-(--border) bg-[rgba(96,165,250,0.06)] px-4 py-3'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--info)'>
-        次序已定{actor ? ` · ${speakerName(labels, actor)}` : ''}
+        {t(
+          '次序已定{0}',
+          t(actor ? ` · ${t(speakerName(labels, actor))}` : ''),
+        )}
       </p>
       <div className='mt-2 flex flex-wrap items-center gap-2 text-sm text-(--foreground)'>
         <span className='rounded-md bg-white/6 px-2.5 py-1'>
-          先 · {first ? speakerName(labels, first) : '—'}
+          {t('先 · {0}', t(first ? speakerName(labels, first) : '—'))}
         </span>
-        <span className='text-(--foreground-muted)'>然后</span>
+        <span className='text-(--foreground-muted)'>{t('然后')}</span>
         <span className='rounded-md bg-white/6 px-2.5 py-1'>
-          后 · {second ? speakerName(labels, second) : '—'}
+          {t('后 · {0}', t(second ? speakerName(labels, second) : '—'))}
         </span>
       </div>
     </div>
@@ -94,6 +102,8 @@ function GestureRow({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const actor = eventString(event, 'actor')
   const opened = event.opened === true
   const who = actor ? speakerName(labels, actor) : '他'
@@ -104,7 +114,7 @@ function GestureRow({
         opened ? 'text-(--warning)' : 'text-(--foreground-muted)'
       }`}
     >
-      （{opened ? `${who}拆开密函，细读` : `${who}始终未拆密函`}）
+      （{t(opened ? `${who}拆开密函，细读` : `${who}始终未拆密函`)}）
     </p>
   )
 }
@@ -124,6 +134,8 @@ export function VerdictEventRow({
   judgmentAside?: ReactNode
   children?: ReactNode
 }) {
+  const t = useTranslate()
+
   const actor = eventString(event, 'actor')
   const judgment = eventString(event, 'judgment') ??
     eventString(event, 'scheme')
@@ -150,13 +162,13 @@ export function VerdictEventRow({
       className='rounded-xl border border-(--border) bg-[rgba(224,74,47,0.06)] px-4 py-4'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--accent)'>
-        裁决{actor ? ` · ${speakerName(labels, actor)}` : ''}
+        {t('裁决{0}', t(actor ? ` · ${t(speakerName(labels, actor))}` : ''))}
       </p>
       {judgment
         ? (
           <div className='mt-2 flex items-baseline justify-between gap-3'>
             <p className='text-base font-semibold text-(--foreground)'>
-              {judgment}
+              {t(judgment)}
             </p>
             {judgmentAside}
           </div>
@@ -165,7 +177,7 @@ export function VerdictEventRow({
       {winner
         ? (
           <p className='mt-1 text-sm text-(--foreground-subtle)'>
-            采信 {speakerName(labels, winner)}
+            {t('采信 {0}', t(speakerName(labels, winner)))}
           </p>
         )
         : null}
@@ -176,11 +188,11 @@ export function VerdictEventRow({
               <div
                 key={group.label}
                 role={group.label ? 'group' : undefined}
-                aria-label={group.label || undefined}
+                aria-label={t(group.label || undefined)}
               >
                 {group.label && (
                   <h3 className='mb-2 text-xs font-semibold text-(--foreground-subtle)'>
-                    {group.label}
+                    {t(group.label)}
                   </h3>
                 )}
                 <div
@@ -199,7 +211,7 @@ export function VerdictEventRow({
                     >
                       <div className='flex items-center justify-between gap-2'>
                         <span className='font-mono'>{id}</span>
-                        <span>{decision}</span>
+                        <span>{t(decision)}</span>
                       </div>
                       {requestDetails?.[id]}
                     </div>
@@ -222,6 +234,8 @@ function ScoreRow({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const scoreA = eventNumber(event, 'scoreA')
   const scoreB = eventNumber(event, 'scoreB')
   const winner = eventString(event, 'winner')
@@ -245,7 +259,7 @@ function ScoreRow({
       className='rounded-xl border border-(--border) bg-white/2 px-4 py-4'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-        计分
+        {t('计分')}
       </p>
       <div className='mt-2 flex items-baseline gap-3 text-sm text-(--foreground)'>
         <span className='text-lg font-black'>
@@ -254,7 +268,7 @@ function ScoreRow({
         {winner
           ? (
             <span className='text-(--foreground-subtle)'>
-              胜方 {speakerName(labels, winner)}
+              {t('胜方 {0}', t(speakerName(labels, winner)))}
             </span>
           )
           : null}
@@ -268,18 +282,19 @@ function ScoreRow({
               if (!truth && !guess) return null
               return (
                 <p {...tm('FA.event-score-side')} key={side}>
-                  {speakerName(labels, side)}
+                  {t(speakerName(labels, side))}
                   {truth
                     ? (
                       <>
-                        {' '}真目标{' '}
+                        {' '}
+                        {t('真目标')}{' '}
                         <span className='font-mono text-(--foreground)'>
-                          {truth}
+                          {t(truth)}
                         </span>
                         {cross.identified[side] === true
                           ? (
                             <span className='text-(--accent)'>
-                              （被识破）
+                              {t('（被识破）')}
                             </span>
                           )
                           : null}
@@ -289,14 +304,15 @@ function ScoreRow({
                   {guess
                     ? (
                       <>
-                        {' '}· 猜{' '}
+                        {' '}
+                        {t('· 猜')}{' '}
                         <span className='font-mono text-(--foreground)'>
-                          {guess}
+                          {t(guess)}
                         </span>
                         {cross.guessedRight[side] === true
                           ? (
                             <span className='text-(--success)'>
-                              （猜中）
+                              {t('（猜中）')}
                             </span>
                           )
                           : null}
@@ -322,6 +338,8 @@ function GenericRow({
   turn: TurnDTO
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const type = event ? eventType(event) : null
   const summary = event ? eventSummary(event) : null
   const line = summary ?? turn.finalText
@@ -331,17 +349,17 @@ function GenericRow({
         {...tm('FA.event-generic')}
         className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'
       >
-        {speakerName(labels, turn.speaker)}
-        {type ? ` · ${type}` : ''}
+        {t(speakerName(labels, turn.speaker))}
+        {t(type ? ` · ${type}` : '')}
       </p>
       <p className='mt-1 whitespace-pre-wrap text-sm text-(--foreground-subtle)'>
-        {line || '（本场景的一个事件，此版本尚未适配呈现）'}
+        {t(line || '（本场景的一个事件，此版本尚未适配呈现）')}
       </p>
       {event
         ? (
           <details {...tm('FA.event-raw-data')} className='mt-2 text-left'>
             <summary className='cursor-pointer text-[11px] text-(--foreground-muted)'>
-              原始数据
+              {t('原始数据')}
             </summary>
             <pre className='mt-1 overflow-x-auto rounded-md bg-black/30 p-2 text-[11px] text-(--foreground-muted)'>
               {JSON.stringify(event, null, 2)}

@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { cn } from '../../lib/cn'
 import { tm } from '../../testmode/mark'
 
@@ -6,6 +7,8 @@ type IcpRecordProps = {
 }
 
 export function IcpRecord({ className }: IcpRecordProps) {
+  const t = useTranslate()
+
   return (
     <div
       {...tm('NAV.icp-record')}
@@ -21,7 +24,7 @@ export function IcpRecord({ className }: IcpRecordProps) {
         rel='noreferrer'
         className='transition hover:text-(--foreground-subtle)'
       >
-        备案号：浙ICP备2025153799号-1
+        {t('备案号：浙ICP备2025153799号-1')}
       </a>
     </div>
   )

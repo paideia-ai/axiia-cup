@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import {
   cloneElement,
   type CSSProperties,
@@ -101,6 +102,8 @@ export function PortraitRoleChoice({ children, roles, disabled, onSelect }: {
   disabled: boolean
   onSelect: (key: string) => void
 }) {
+  const t = useTranslate()
+
   const id = useId()
   const anchor = useRef<HTMLSpanElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -207,10 +210,12 @@ export function PortraitRoleChoice({ children, roles, disabled, onSelect }: {
     const onScroll = () => {
       const rect = anchor.current?.querySelector('button')
         ?.getBoundingClientRect()
+      // Centering on touch can settle a pixel away as fonts finish loading.
+      // Compare with the opening position so real scrolling still dismisses.
       if (
         rect && origin.current && (
-          Math.abs(rect.left - origin.current.left) > 0.5 ||
-          Math.abs(rect.top - origin.current.top) > 0.5
+          Math.abs(rect.left - origin.current.left) > 1 ||
+          Math.abs(rect.top - origin.current.top) > 1
         )
       ) close()
     }
@@ -305,7 +310,9 @@ export function PortraitRoleChoice({ children, roles, disabled, onSelect }: {
         'aria-describedby': `${id}-hint`,
       })}
       <span id={`${id}-hint`} className='sr-only'>
-        按住选择角色，向人物签所在方向滑动，松手创建。回到按钮取消。也可点击后选择人物签。
+        {t(
+          '按住选择角色，向人物签所在方向滑动，松手创建。回到按钮取消。也可点击后选择人物签。',
+        )}
       </span>
       {layout && createPortal(
         <div
@@ -313,7 +320,7 @@ export function PortraitRoleChoice({ children, roles, disabled, onSelect }: {
           id={`${id}-choices`}
           className='portrait-choices'
           role='group'
-          aria-label='选择新智能体的角色'
+          aria-label={t('选择新智能体的角色')}
           data-vertical={layout.vertical}
           data-shelf={layout.shelf}
           onKeyDown={onKeyDown}
@@ -325,7 +332,7 @@ export function PortraitRoleChoice({ children, roles, disabled, onSelect }: {
               className='portrait-choice'
               data-selected={choice === index}
               data-role-key={role.key}
-              aria-label={`创建${role.name}`}
+              aria-label={t('创建{0}', t(role.name))}
               style={{
                 left: layout.positions[index].x,
                 top: layout.positions[index].y,
@@ -351,19 +358,23 @@ export function PortraitRoleChoice({ children, roles, disabled, onSelect }: {
                 <img src={portraits[role.key]} alt='' draggable={false} />
               </span>
               <span className='portrait-choice-copy'>
-                <strong>{role.name}</strong>
+                <strong>{t(role.name)}</strong>
                 <span className='portrait-choice-instruction'>
                   <span aria-hidden='true'>
-                    {layout.vertical
-                      ? (index === 0 ? '↑' : '↓')
-                      : (index === 0 ? '←' : '→')}
+                    {t(
+                      layout.vertical
+                        ? (index === 0 ? '↑' : '↓')
+                        : (index === 0 ? '←' : '→'),
+                    )}
                   </span>
                 </span>
               </span>
             </button>
           ))}
           <span className='sr-only' aria-live='polite'>
-            {choice === null ? '请选择角色' : `松手创建${roles[choice].name}`}
+            {t(
+              choice === null ? '请选择角色' : `松手创建${roles[choice].name}`,
+            )}
           </span>
         </div>,
         document.body,

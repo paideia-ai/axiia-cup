@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { versionIDLabel } from '../../lib/version-label'
 import { HighestWinRate } from './highest-win-rate'
 import {
@@ -47,13 +48,15 @@ const fielded = (entry: LadderEntryDTO) => ({
 })
 
 export default function LadderPage() {
+  const t = useTranslate()
+
   const catalog = usePageQuery(catalogQuery())
   const inventory = usePageQuery(inventoryQuery())
   const { account } = useAuth()
   if (catalog.error || inventory.error) {
     return (
       <div role='alert'>
-        {catalog.error || inventory.error}
+        {t(catalog.error || inventory.error)}
         <button
           type='button'
           onClick={() => {
@@ -61,14 +64,14 @@ export default function LadderPage() {
             inventory.reload()
           }}
         >
-          重试
+          {t('重试')}
         </button>
       </div>
     )
   }
   if (!catalog.data || !inventory.data) return <PageLoading variant='detail' />
   const scenes = orderScenarios(catalog.data.scenarios)
-  if (!scenes.length) return <p>暂无可用场景。</p>
+  if (!scenes.length) return <p>{t('暂无可用场景。')}</p>
   return (
     <LadderScenes
       key={account?.id}
@@ -112,6 +115,8 @@ function LadderScene(
     onScenario: (id: string) => void
   },
 ) {
+  const t = useTranslate()
+
   const navigate = useNavigate()
   const { account } = useAuth()
   const query = usePageQuery({
@@ -265,48 +270,55 @@ function LadderScene(
         <Link
           className='sortie-stage-target'
           to={`/scenarios/${scene.id}`}
-          aria-label={`${title}场景介绍`}
+          aria-label={t('{0}场景介绍', t(title))}
         />
         <div className='sortie-art'>
-          {artwork && <img src={artwork.src} alt={artwork.alt} />}
+          {artwork && <img src={artwork.src} alt={t(artwork.alt)} />}
         </div>
         <div className='sortie-scene-copy'>
           <span className='sortie-mode'>
-            <Swords size={14} />天梯匹配
+            <Swords size={14} />
+            {t('天梯匹配')}
           </span>
-          <h2>{title}</h2>
-          <p>{hook}</p>
+          <h2>{t(title)}</h2>
+          <p>{t(hook)}</p>
         </div>
         <div className='sortie-records'>
           <div className='sortie-linked-record'>
-            <span>智能体胜率</span>
-            <strong>{rate(count ? stats.wins / count : null)}</strong>
+            <span>{t('智能体胜率')}</span>
+            <strong>{t(rate(count ? stats.wins / count : null))}</strong>
             <small>
-              {count
-                ? `${stats.wins} 胜 ${stats.losses} 负 ${stats.draws} 平`
-                : '还没有天梯对局'}
+              {t(
+                count
+                  ? `${stats.wins} 胜 ${stats.losses} 负 ${stats.draws} 平`
+                  : '还没有天梯对局',
+              )}
             </small>
             {entry && (
               <Link
                 className='sortie-record-link'
                 to={`/agents/${entry.agentID}`}
-                aria-label={`智能体胜率 ${
-                  rate(count ? stats.wins / count : null)
-                }，查看智能体主页`}
-                title='查看智能体主页'
+                aria-label={t(
+                  '智能体胜率 {0}，查看智能体主页',
+                  t(rate(count ? stats.wins / count : null)),
+                )}
+                title={t('查看智能体主页')}
               />
             )}
           </div>
           <div>
             <span>
-              <Flame size={14} />当前连胜
+              <Flame size={14} />
+              {t('当前连胜')}
             </span>
             <strong>
-              {entry ? stats.streak : '—'}
-              <em>场</em>
+              {t(entry ? stats.streak : '—')}
+              <em>{t('场')}</em>
             </strong>
             <small>
-              {entry ? `个人最高 ${stats.bestStreak} 场` : '先选择参赛智能体'}
+              {t(
+                entry ? `个人最高 ${stats.bestStreak} 场` : '先选择参赛智能体',
+              )}
             </small>
           </div>
           <HighestWinRate
@@ -315,7 +327,11 @@ function LadderScene(
           />
         </div>
       </div>
-      <div className='sortie-scenarios' role='group' aria-label='选择出战场景'>
+      <div
+        className='sortie-scenarios'
+        role='group'
+        aria-label={t('选择出战场景')}
+      >
         {scenes.map((s) => {
           const image = sortieArtwork(s.id)
           const theme = colors[s.id] ?? [s.title, accent, background]
@@ -334,7 +350,7 @@ function LadderScene(
               <span className='sortie-scenario-art'>
                 {image && <img src={image.src} alt='' loading='lazy' />}
               </span>
-              <span>{theme[0]}</span>
+              <span>{t(theme[0])}</span>
             </button>
           )
         })}
@@ -342,18 +358,19 @@ function LadderScene(
       <section
         ref={loadout}
         className='sortie-loadout'
-        aria-label='参赛角色'
+        aria-label={t('参赛角色')}
       >
         <div className='sortie-loadout-top'>
           <span>
-            <ShieldCheck size={14} />自动使用参赛版本
+            <ShieldCheck size={14} />
+            {t('自动使用参赛版本')}
           </span>
         </div>
         {query.error
           ? (
             <div role='alert'>
-              {query.error}
-              <button type='button' onClick={query.reload}>重试</button>
+              {t(query.error)}
+              <button type='button' onClick={query.reload}>{t('重试')}</button>
             </div>
           )
           : !query.data
@@ -409,7 +426,7 @@ function LadderScene(
                     query.reload()
                   }}
                 >
-                  重新匹配
+                  {t('重新匹配')}
                 </button>
               )}
             </>
@@ -419,7 +436,7 @@ function LadderScene(
               <div
                 className='sortie-roles'
                 role='group'
-                aria-label='选择出战角色'
+                aria-label={t('选择出战角色')}
               >
                 {configurable &&
                   (['a', 'b'] as const).map((target) => (
@@ -428,20 +445,21 @@ function LadderScene(
                         className='sortie-faction'
                         id={`sortie-faction-${target}`}
                       >
-                        {target === 'a' ? scene.sideAName : scene.sideBName}
+                        {t(target === 'a' ? scene.sideAName : scene.sideBName)}
                       </p>
                       <button
                         type='button'
                         className='sortie-change-role'
                         data-sortie-change-side={target}
-                        aria-label={`${
-                          target === 'a' ? scene.sideAName : scene.sideBName
-                        }：更换角色`}
+                        aria-label={t(
+                          '{0}：更换角色',
+                          t(target === 'a' ? scene.sideAName : scene.sideBName),
+                        )}
                         disabled={busy}
                         onClick={() =>
                           setPicker(target)}
                       >
-                        更换角色
+                        {t('更换角色')}
                       </button>
                     </div>
                   ))}
@@ -471,10 +489,10 @@ function LadderScene(
                         />
                       )}
                       <span className='sortie-role-label'>
-                        <span>{role.roleName}</span>
+                        <span>{t(role.roleName)}</span>
                       </span>
                       <span className='sortie-role-check'>
-                        {hasRole && side === target ? '✓' : ''}
+                        {t(hasRole && side === target ? '✓' : '')}
                       </span>
                     </button>
                   )
@@ -485,29 +503,29 @@ function LadderScene(
                   {entry
                     ? (
                       <>
-                        参赛 v{entry.ordinal}
+                        {t('参赛 v{0}', entry.ordinal)}
                         <span className='sortie-entry-id'>
                           · {versionIDLabel(entry.versionID)}
                         </span>
                       </>
                     )
-                    : '尚未设置参赛版本'}
+                    : t('尚未设置参赛版本')}
                 </span>
               </div>
               <div className='sortie-deploy'>
                 <div className='sortie-match-note'>
-                  {error ? <p role='alert'>{error}</p> : !entry
+                  {error ? <p role='alert'>{t(error)}</p> : !entry
                     ? (
                       <>
-                        <b>先选一份策略出战</b>
-                        <span>在智能体页把已保存版本设为参赛。</span>
+                        <b>{t('先选一份策略出战')}</b>
+                        <span>{t('在智能体页把已保存版本设为参赛。')}</span>
                       </>
                     )
                     : !scene.gateUnlocked
                     ? (
                       <>
-                        <b>完成练习后解锁玩家匹配</b>
-                        <span>两侧分别完成 NPC 练习后即可匹配。</span>
+                        <b>{t('完成练习后解锁玩家匹配')}</b>
+                        <span>{t('两侧分别完成 NPC 练习后即可匹配。')}</span>
                       </>
                     )
                     : null}
@@ -518,7 +536,7 @@ function LadderScene(
                       className='sortie-primary'
                       to={!entry ? settingsPath : practicePath}
                     >
-                      {!entry ? '设置参赛版本' : '去练习'}
+                      {t(!entry ? '设置参赛版本' : '去练习')}
                       <ChevronRight size={18} />
                     </Link>
                   )
@@ -531,8 +549,13 @@ function LadderScene(
                     >
                       {pending
                         ? <LoaderCircle className='sortie-spinner' size={20} />
-                        : <Swords size={20} />}{' '}
-                      {pending ? '正在匹配…' : error ? '重新匹配' : '随机匹配'}
+                        : <Swords size={20} />} {t(
+                          pending
+                            ? '正在匹配…'
+                            : error
+                            ? '重新匹配'
+                            : '随机匹配',
+                        )}
                     </button>
                   )}
               </div>

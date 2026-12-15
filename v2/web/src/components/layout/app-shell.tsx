@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { NavigationActivity } from '../page-loading'
 import { prefetchNavigation } from '../../lib/prefetch-navigation'
 import {
@@ -40,6 +41,8 @@ const COMMIT_SHA = (import.meta.env.VITE_COMMIT_SHA as string | undefined) ??
   'dev'
 
 export function AppShell({ children }: PropsWithChildren) {
+  const t = useTranslate()
+
   const { account, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -117,7 +120,7 @@ export function AppShell({ children }: PropsWithChildren) {
                   )}
                 >
                   <item.icon className='hidden h-4 w-4 lg:block' />
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               )
             })}
@@ -132,7 +135,7 @@ export function AppShell({ children }: PropsWithChildren) {
                   <NavLink
                     {...tm('NAV.settings-link')}
                     to='/settings'
-                    aria-label='账户设置'
+                    aria-label={t('账户设置')}
                     className={({ isActive }) =>
                       cn(
                         'inline-flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-(--foreground-subtle)',
@@ -154,7 +157,7 @@ export function AppShell({ children }: PropsWithChildren) {
                       void logout().then(() => navigate('/', { replace: true }))
                     }}
                   >
-                    退出
+                    {t('退出')}
                   </Button>
                 </>
               )
@@ -163,7 +166,7 @@ export function AppShell({ children }: PropsWithChildren) {
                   to={protectedLoginUrl(location)}
                   className='rounded-md px-3 py-1.5 text-sm font-medium text-(--foreground-subtle) transition hover:text-(--foreground)'
                 >
-                  登录
+                  {t('登录')}
                 </Link>
               )}
           </div>
@@ -228,7 +231,7 @@ export function AppShell({ children }: PropsWithChildren) {
                   )}
                 />
               </span>
-              {item.label}
+              {t(item.label)}
             </Link>
           )
         })}

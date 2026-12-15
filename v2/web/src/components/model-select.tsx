@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Select } from '@base-ui-components/react/select'
 import { Check, ChevronDown } from 'lucide-react'
 
@@ -7,6 +8,8 @@ export function ModelSelect({ value, options, onChange, disabled = false }: {
   options: { id: string; label: string }[]
   onChange: (value: string) => void
 }) {
+  const t = useTranslate()
+
   const selected = options.find((option) => option.id === value)
   return (
     <Select.Root
@@ -21,11 +24,11 @@ export function ModelSelect({ value, options, onChange, disabled = false }: {
       }}
     >
       <Select.Trigger
-        aria-label='模型'
+        aria-label={t('模型')}
         className='group disabled:cursor-not-allowed disabled:opacity-50 flex h-11 w-full md:h-10 items-center justify-between gap-3 rounded-lg border border-(--border) bg-white/2 px-3 text-sm text-(--foreground) transition-colors hover:border-(--foreground-muted) hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) data-popup-open:border-(--foreground-muted)'
       >
         <Select.Value className='min-w-0 truncate text-left'>
-          {selected?.label ?? value ?? '请选择模型…'}
+          {t(selected?.label ?? value ?? '请选择模型…')}
         </Select.Value>
         <Select.Icon>
           <ChevronDown
@@ -52,7 +55,7 @@ export function ModelSelect({ value, options, onChange, disabled = false }: {
                   className='flex min-h-11 items-center gap-3 rounded-md px-2.5 py-2 text-sm text-(--foreground-subtle) outline-none transition-colors data-highlighted:bg-white/8 data-highlighted:text-(--foreground) data-selected:bg-white/4 data-selected:text-(--foreground) md:min-h-9'
                 >
                   <Select.ItemText className='min-w-0 flex-1 text-left'>
-                    {option.label}
+                    {t(option.label)}
                   </Select.ItemText>
                   <span className='flex h-4 w-4 shrink-0 items-center justify-center'>
                     <Select.ItemIndicator>

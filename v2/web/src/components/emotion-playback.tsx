@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import {
   createContext,
   type ReactNode,
@@ -181,9 +182,10 @@ export function OutputBoundary({ outputRef, labels, speaker, children }: {
 }
 
 export function OutputBody({ children }: { children: ReactNode }) {
+  const t = useTranslate()
   const view = useOutputPresentation()
   return view?.waiting
-    ? <p className='text-sm text-(--foreground-muted)'>正在斟酌措辞…</p>
+    ? <p className='text-sm text-(--foreground-muted)'>{t('正在斟酌措辞…')}</p>
     : <>{children}</>
 }
 export function OutputText(

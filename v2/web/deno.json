@@ -27,6 +27,7 @@
   "nodeModulesDir": "manual",
   "nodeModulesLinker": "hoisted",
   "tasks": {
+    "preview:language": "deno task build --mode language-preview --outDir build/language && deno run --allow-read=build/language,preview/language --allow-net=127.0.0.1:5196 e2e/preview-navigation.ts --language",
     "preview:first-battle": "deno task build && deno run --allow-read=build/client --allow-net=0.0.0.0:5237 e2e/preview-navigation.ts --first-battle",
     "preview:express": "deno task build && deno run --allow-read=build/client --allow-net=0.0.0.0:6081 e2e/preview-navigation.ts --express",
     "preview:story-context": "deno task build && deno run --unstable-sloppy-imports --allow-read=build/client,../scenarios/scenarios/fengyiting-real/script.js --allow-net=0.0.0.0:6061 e2e/preview-history.ts --story-context",

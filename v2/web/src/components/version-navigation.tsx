@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Tooltip } from '@base-ui-components/react/tooltip'
 import { Check } from 'lucide-react'
 import {
@@ -95,6 +96,8 @@ export function VersionNavigation({
   versions,
   children,
 }: { versions: AgentVersionDTO[]; children: ReactNode }) {
+  const t = useTranslate()
+
   const mobile = useSyncExternalStore(
     subscribeToMobileRail,
     isMobileRail,
@@ -554,12 +557,14 @@ export function VersionNavigation({
       {visible && (
         <nav
           ref={navigation}
-          aria-label='版本快速导航'
+          aria-label={t('版本快速导航')}
           className='version-directory-nav'
           data-activity={mobile ? activity : undefined}
-          aria-description={mobile
-            ? '上下滑动目录浏览版本，也可点击版本或使用上下方向键。'
-            : undefined}
+          aria-description={t(
+            mobile
+              ? '上下滑动目录浏览版本，也可点击版本或使用上下方向键。'
+              : undefined,
+          )}
         >
           {versions.map((version) => {
             const tag = versionTag(version, versions)
@@ -571,9 +576,12 @@ export function VersionNavigation({
                   render={<a href={`#${versionAnchor(version.id)}`} />}
                   delay={150}
                   closeDelay={100}
-                  aria-label={`跳转到 ${tag}${latest ? '，最新版本' : ''}${
-                    version.isEntry ? '，参赛版本' : ''
-                  }`}
+                  aria-label={t(
+                    '跳转到 {0}{1}{2}',
+                    tag,
+                    t(latest ? '，最新版本' : ''),
+                    t(version.isEntry ? '，参赛版本' : ''),
+                  )}
                   aria-current={current ? 'location' : undefined}
                   aria-describedby={`${previewID}-${version.id}`}
                   className='version-directory-link'
@@ -617,7 +625,7 @@ export function VersionNavigation({
                   <span aria-hidden='true' className='version-directory-tick' />
                   <span className='version-directory-label'>
                     <span className='font-semibold'>{tag}</span>
-                    {latest && <span className='text-[11px]'>最新</span>}
+                    {latest && <span className='text-[11px]'>{t('最新')}</span>}
                     {version.isEntry && (
                       <Check
                         aria-hidden='true'
@@ -652,14 +660,14 @@ export function VersionNavigation({
                         </span>
                         {version.isEntry && (
                           <Check
-                            aria-label='参赛版本'
+                            aria-label={t('参赛版本')}
                             className='ml-auto h-4 w-4 shrink-0'
                           />
                         )}
                       </div>
                       {latest && (
                         <p className='mt-1 text-xs text-(--foreground-subtle)'>
-                          最新版本
+                          {t('最新版本')}
                         </p>
                       )}
                       <p className='ph-no-capture mt-2 line-clamp-3 whitespace-pre-line text-sm leading-6 text-(--foreground-subtle)'>

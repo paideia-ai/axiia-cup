@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
@@ -14,6 +15,8 @@ import { loginReturnPath, registrationReturnPath } from '../lib/login-return'
 import { authUrl, inviteFromSearch } from '../lib/auth-url'
 
 export function RegisterPage() {
+  const t = useTranslate()
+
   const navigate = useNavigate()
   const location = useLocation()
   const invite = inviteFromSearch(location.search)
@@ -72,14 +75,14 @@ export function RegisterPage() {
             className='flex justify-center text-3xl font-black tracking-tight text-(--foreground)'
             {...tm('C.page-title')}
           >
-            注册
+            {t('注册')}
           </h1>
           <Card {...tm('C.auth-card')}>
             <CardContent className='pt-5'>
               <Tabs defaultValue='email'>
                 <TabsList className='mb-4'>
-                  <TabsTrigger value='phone'>手机号</TabsTrigger>
-                  <TabsTrigger value='email'>邮箱</TabsTrigger>
+                  <TabsTrigger value='phone'>{t('手机号')}</TabsTrigger>
+                  <TabsTrigger value='email'>{t('邮箱')}</TabsTrigger>
                 </TabsList>
                 <TabsContent value='phone'>
                   <PhoneAuthForm
@@ -95,33 +98,33 @@ export function RegisterPage() {
                     {...tm('C.form')}
                   >
                     <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-                      <span>注册码</span>
+                      <span>{t('注册码')}</span>
                       <Input
                         name='code'
                         {...tm('C.code-input')}
                         onChange={(e) => setCode(e.target.value)}
-                        placeholder='邀请注册码'
+                        placeholder={t('邀请注册码')}
                         value={code}
                       />
                       <span
                         className='text-xs text-(--foreground-muted)'
                         {...tm('C.code-hint')}
                       >
-                        从群聊或活动页面获取
+                        {t('从群聊或活动页面获取')}
                       </span>
                     </label>
                     <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-                      <span>昵称</span>
+                      <span>{t('昵称')}</span>
                       <Input
                         name='displayName'
                         {...tm('C.display-name-input')}
                         onChange={(e) => setDisplayName(e.target.value)}
-                        placeholder='你的名字'
+                        placeholder={t('你的名字')}
                         value={displayName}
                       />
                     </label>
                     <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-                      <span>邮箱</span>
+                      <span>{t('邮箱')}</span>
                       <Input
                         autoComplete='email'
                         name='email'
@@ -133,13 +136,13 @@ export function RegisterPage() {
                       />
                     </label>
                     <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-                      <span>密码</span>
+                      <span>{t('密码')}</span>
                       <Input
                         autoComplete='new-password'
                         name='password'
                         {...tm('C.password-input')}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder='至少 8 位'
+                        placeholder={t('至少 8 位')}
                         type='password'
                         value={password}
                       />
@@ -150,7 +153,7 @@ export function RegisterPage() {
                           className='text-sm text-(--accent)'
                           {...tm('C.error')}
                         >
-                          {error}
+                          {t(error)}
                         </p>
                       )
                       : null}
@@ -161,7 +164,7 @@ export function RegisterPage() {
                       data-track='signup-submit'
                       {...tm('C.submit-button')}
                     >
-                      {isSubmitting ? '注册中…' : '创建账户'}
+                      {t(isSubmitting ? '注册中…' : '创建账户')}
                     </Button>
                   </form>
                 </TabsContent>
@@ -169,13 +172,13 @@ export function RegisterPage() {
             </CardContent>
           </Card>
           <p className='text-center text-sm text-(--foreground-muted)'>
-            已有账户？{' '}
+            {t('已有账户？')}{' '}
             <Link
               to={authUrl('/login', location.search)}
               className='text-(--accent)'
               {...tm('C.login-link')}
             >
-              去登录
+              {t('去登录')}
             </Link>
           </p>
         </div>

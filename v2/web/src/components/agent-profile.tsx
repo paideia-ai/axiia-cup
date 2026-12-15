@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { tm } from '../testmode/mark'
 import { Link } from 'react-router-dom'
 
@@ -20,6 +21,8 @@ export function IdentityVersionCard({
   lossCount?: number
   context?: string
 }) {
+  const t = useTranslate()
+
   const rate = matchCount > 0 ? winCount / matchCount * 100 : null
   const color = rate === null
     ? undefined
@@ -34,7 +37,7 @@ export function IdentityVersionCard({
       data-testid='identity-version'
       data-version-id={versionID}
       {...tm('EA.public-version-item')}
-      aria-label={`${title}，查看对战记录`}
+      aria-label={t('{0}，查看对战记录', title)}
       className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border px-5 py-4 transition hover:bg-white/3 focus-visible:outline-2 focus-visible:outline-offset-4 ${
         context ? 'border-(--accent)/50' : 'border-(--border-soft)'
       }`}
@@ -46,7 +49,7 @@ export function IdentityVersionCard({
           </h2>
           {context && (
             <span className='text-xs text-(--foreground-subtle)'>
-              {context}
+              {t(context)}
             </span>
           )}
         </div>
@@ -56,21 +59,28 @@ export function IdentityVersionCard({
           </p>
         )}
         <p className='text-xs text-(--foreground-subtle)'>
-          {matchCount} 场 · {winCount} 胜 · {lossCount ?? '—'} 负
+          {t(
+            '{0} 场 · {1} 胜 · {2} 负',
+            matchCount,
+            winCount,
+            lossCount ?? '—',
+          )}
         </p>
       </div>
       <div className='shrink-0 text-right' {...tm('EA.public-record')}>
-        <p className='text-xs text-(--foreground-subtle)'>胜率</p>
+        <p className='text-xs text-(--foreground-subtle)'>{t('胜率')}</p>
         <p
           className='mt-1 text-2xl font-semibold tabular-nums'
           style={{ color }}
         >
-          {rate === null
-            ? '暂无战绩'
-            : `${
-              new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 })
-                .format(rate)
-            }%`}
+          {t(
+            rate === null
+              ? '暂无战绩'
+              : `${
+                new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 })
+                  .format(rate)
+              }%`,
+          )}
         </p>
       </div>
     </Link>

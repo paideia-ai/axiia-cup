@@ -251,6 +251,161 @@ async function fixtures(page: Page, options: FixtureOptions = {}) {
   return { ensures, unexpected, errors }
 }
 
+const catalogPattern = '**/assets/en-*.json'
+
+test('Chinese paints before idle loading and a pending switch can be reversed', async ({ page }) => {
+  const { errors } = await fixtures(page, { guest: true })
+  await page.addInitScript(() => {
+    globalThis.requestIdleCallback = (task) => {
+      if (performance.getEntriesByName('first-contentful-paint').length) {
+        document.body.dataset.idle = 'queued'
+      }
+      globalThis.addEventListener(
+        'run-idle',
+        () => task({ didTimeout: false, timeRemaining: () => 30 }),
+        { once: true },
+      )
+      return 1
+    }
+  })
+  let requests = 0
+  let release!: () => void
+  const hold = new Promise<void>((resolve) => release = resolve)
+  await page.route(catalogPattern, async (route) => {
+    requests++
+    await hold
+    await route.continue()
+  })
+  await page.goto('/login')
+  const chinese = page.getByRole('heading', { name: '登录' })
+  await expect(chinese).toBeVisible()
+  await expect(page.locator('body')).toHaveAttribute('data-idle', 'queued')
+  expect(requests).toBe(0)
+  const en = page.getByRole('button', { name: 'English' })
+  const zh = page.getByRole('button', { name: '中文' })
+  const email = page.locator('input[type=email]')
+  await email.fill('test@example.test')
+  const response = page.waitForResponse(catalogPattern)
+  await page.evaluate(() => globalThis.dispatchEvent(new Event('run-idle')))
+  await expect.poll(() => requests).toBe(1)
+  await en.click()
+  await expect(page.getByText('Loading…', { exact: true })).toBeVisible()
+  await zh.click()
+  release()
+  await response
+  await expect(chinese).toBeVisible()
+  await expect(zh).toHaveAttribute('aria-pressed', 'true')
+  await en.click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await expect(email).toHaveValue('test@example.test')
+  expect(requests).toBe(1)
+  expect(errors).toEqual([])
+})
+
+test('an immediate switch can retry a failed catalog without reloading', async ({ page }) => {
+  await fixtures(page, { guest: true })
+  await page.addInitScript(() => {
+    globalThis.requestIdleCallback = () => 1
+  })
+  let attempts = 0
+  await page.route(
+    catalogPattern,
+    (route) =>
+      ++attempts === 1 ? route.fulfill({ status: 503 }) : route.continue(),
+  )
+  await page.goto('/login')
+  const en = page.getByRole('button', { name: 'English' })
+  await en.click()
+  await expect(page.getByRole('alert')).toContainText('Select EN to retry')
+  await expect(page.getByRole('heading', { name: '登录' })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('axiia:language')))
+    .toBeNull()
+  await en.click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(attempts).toBe(2)
+})
+
+test.describe('language selection in the shipped app', () => {
+  test.use({ locale: 'en-GB' })
+
+  test('English starts the catalog before the app bundle finishes', async ({ page }) => {
+    await fixtures(page, { guest: true })
+    let release!: () => void
+    const hold = new Promise<void>((resolve) => release = resolve)
+    let blocked = false
+    await page.route('**/assets/index-*.js', async (route) => {
+      blocked = true
+      await hold
+      await route.continue()
+    })
+    let requests = 0
+    await page.route(catalogPattern, (route) => {
+      requests++
+      return route.continue()
+    })
+    try {
+      await page.goto('/login', { waitUntil: 'commit' })
+      await expect.poll(() => blocked && requests === 1).toBe(true)
+    } finally {
+      release()
+    }
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    expect(requests).toBe(1)
+  })
+
+  test('the browser default yields to a saved choice, including in other tabs', async ({ page, context }) => {
+    const { errors, unexpected } = await fixtures(page, { guest: true })
+    const path = '/login?returnTo=%2Fscenarios#email'
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    const credit = page.getByText('Translated by Gemini 4 Neon')
+    await expect(credit).toBeVisible()
+    const email = page.locator('input[type=email]')
+    await email.fill('reader@example.test')
+    await page.getByRole('button', { name: '中文' }).press('Enter')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+    await expect(page.getByRole('heading', { name: '登录' })).toBeVisible()
+    await expect(credit).toBeHidden()
+    await expect(email).toHaveValue('reader@example.test')
+    await expect(page).toHaveURL(path)
+    const other = await context.newPage()
+    await other.goto('/login')
+    await expect(other.getByRole('heading', { name: '登录' })).toBeVisible()
+    await other.getByRole('button', { name: 'English' }).click()
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    await expect(email).toHaveValue('reader@example.test')
+    await expect(page).toHaveURL(path)
+    expect(errors).toEqual([])
+    expect(unexpected).toEqual([])
+  })
+
+  test('a switch preserves the editor, draft payload and URL', async ({ page, context }) => {
+    const { errors, unexpected } = await fixtures(page)
+    const writes: string[] = []
+    await context.route('**/v1/agents/101/mutate', (route) => {
+      const { field, value } = route.request().postDataJSON()
+      if (field === 'prompt') writes.push(value)
+      return route.fulfill({ json: { ok: true } })
+    })
+    const path = '/agents/101/build?from=editor#draft'
+    await page.goto(path)
+    const draft = '商鞅变法 · 朝堂辩法\nMy own {0} draft'
+    await page.getByLabel('Strategy prompt').fill(draft)
+    const original = await page.locator('#prompt-input').elementHandle()
+    await page.getByRole('button', { name: '中文' }).click()
+    await expect(page.getByLabel('策略提示词')).toHaveValue(draft)
+    await page.getByRole('button', { name: 'English' }).click()
+    await expect(page.getByLabel('Strategy prompt')).toHaveValue(draft)
+    expect(await original.evaluate((el) => el.isConnected)).toBe(true)
+    await expect(page).toHaveURL(path)
+    await expect.poll(() => writes).toEqual([draft])
+    expect(errors).toEqual([])
+    expect(unexpected).toEqual([])
+  })
+})
+
 async function openPanel(page: Page, tab: 'pvp' | 'hotseat') {
   await page.getByRole('button', { name: '用 v2 出战' }).click()
   await page.getByRole('tab', {

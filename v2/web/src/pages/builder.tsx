@@ -1,3 +1,5 @@
+import { ReferenceText } from '../i18n/reference'
+import { useTranslate } from '../i18n/language'
 import { versionIDLabel } from '../lib/version-label'
 import { roleIdentity } from '../lib/role-identity'
 import { navigationCache } from '../lib/navigation-cache'
@@ -301,6 +303,8 @@ function compareAndDeleteDraftJournal(
 // 版本浏览、参赛选择、对比与出战集中在智能体主页；保存普通版本后返回主页。
 // 草稿仍由服务端自动暂存，保存仍生成不可变的线性版本，express 首战保持例外。
 export function BuilderPage() {
+  const t = useTranslate()
+
   const { agentId = '' } = useParams()
   const agentID = Number(agentId)
   const [params, setParams] = useSearchParams()
@@ -1163,17 +1167,17 @@ export function BuilderPage() {
           className='text-2xl font-black tracking-tight text-(--foreground)'
           {...tm('E.page-title')}
         >
-          智能体构建器
+          {t('智能体构建器')}
         </h1>
         <p
           className='mt-1 text-sm text-(--foreground-subtle)'
           {...tm('E.agent-name')}
         >
-          {scenario ? scenario.summary.title : scenarioID} ·{' '}
+          {t(scenario ? scenario.summary.title : scenarioID)} ·{' '}
           <span className='ph-no-capture'>
             {agentName != null && agentName !== ''
-              ? `${sideDisplayName}「${agentName}」`
-              : `${sideDisplayName} #${agentID}`}
+              ? t('{0}「{1}」', t(sideDisplayName), agentName)
+              : `${t(sideDisplayName)} #${agentID}`}
           </span>
         </p>
       </div>
@@ -1185,7 +1189,7 @@ export function BuilderPage() {
             className='min-w-0 border-0 p-0'
             aria-busy={saving}
           >
-            <legend className='sr-only'>策略辅助</legend>
+            <legend className='sr-only'>{t('策略辅助')}</legend>
             <InitModes
               key={`${scenarioID}:${side}:${
                 requestedTool ?? (express ? 'express' : 'default')
@@ -1229,7 +1233,7 @@ export function BuilderPage() {
             className='rounded-md border border-(--border-soft) bg-white/2 px-3 py-2 text-xs text-(--foreground-subtle)'
             {...tm('E.restored-notice')}
           >
-            已载入 {restoredTag}，修改后保存会生成新版本。
+            {t('已载入 {0}，修改后保存会生成新版本。', t(restoredTag))}
           </p>
         )
         : null}
@@ -1237,18 +1241,20 @@ export function BuilderPage() {
       {recovery != null
         ? (
           <section
-            aria-label='本机草稿恢复'
+            aria-label={t('本机草稿恢复')}
             className='space-y-3 rounded-lg border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.08)] px-3 py-3'
             data-testid='draft-recovery'
           >
             <div className='space-y-1'>
               <p className='text-sm text-(--warning)'>
-                {recovery.reason === 'expired'
-                  ? '本机留有一份超过 14 天的草稿，未自动恢复。'
-                  : '服务器草稿已更新，本机副本未自动恢复。'}
+                {t(
+                  recovery.reason === 'expired'
+                    ? '本机留有一份超过 14 天的草稿，未自动恢复。'
+                    : '服务器草稿已更新，本机副本未自动恢复。',
+                )}
               </p>
               <p className='ph-no-capture line-clamp-2 text-xs text-(--foreground-subtle)'>
-                本机副本：{recovery.journal.prompt || '（空白）'}
+                {t('本机副本：{0}', recovery.journal.prompt || t('（空白）'))}
               </p>
             </div>
             <div className='flex flex-wrap gap-2'>
@@ -1257,7 +1263,7 @@ export function BuilderPage() {
                 size='sm'
                 onClick={recoverLocalDraft}
               >
-                恢复本机副本
+                {t('恢复本机副本')}
               </Button>
               <Button
                 type='button'
@@ -1265,7 +1271,7 @@ export function BuilderPage() {
                 variant='secondary'
                 onClick={keepServerDraft}
               >
-                使用服务器草稿
+                {t('使用服务器草稿')}
               </Button>
             </div>
           </section>
@@ -1275,7 +1281,7 @@ export function BuilderPage() {
       {error
         ? (
           <p className='text-sm text-(--accent)' {...tm('E.error')}>
-            {error}
+            {t(error)}
           </p>
         )
         : null}
@@ -1286,13 +1292,13 @@ export function BuilderPage() {
         className='space-y-4 rounded-xl border border-(--border-soft) bg-white/2 p-4 sm:p-5'
         {...tm('E.workspace-card')}
       >
-        <legend className='sr-only'>版本内容</legend>
+        <legend className='sr-only'>{t('版本内容')}</legend>
         <div className='flex items-center justify-between gap-2'>
           <label
             htmlFor='prompt-input'
             className='text-sm text-(--foreground-subtle)'
           >
-            策略提示词
+            {t('策略提示词')}
           </label>
           <div className='flex items-center gap-1'>
             {judgePrompt
@@ -1313,8 +1319,8 @@ export function BuilderPage() {
                         ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                     })
                   }}
-                  aria-label='查看裁判系统提示词'
-                  title='查看裁判系统提示词'
+                  aria-label={t('查看裁判系统提示词')}
+                  title={t('查看裁判系统提示词')}
                 >
                   <OnboardingGlow active={!judgePromptVisited}>
                     <Scale aria-hidden='true' className='h-5 w-5' />
@@ -1329,8 +1335,8 @@ export function BuilderPage() {
               className='h-11 w-11 px-0 md:h-10 md:w-10'
               onClick={() => void copyPrompt()}
               disabled={saving || prompt.trim() === ''}
-              aria-label={copied ? '已复制当前草稿' : '复制当前草稿'}
-              title={copied ? '已复制' : '复制当前草稿'}
+              aria-label={t(copied ? '已复制当前草稿' : '复制当前草稿')}
+              title={t(copied ? '已复制' : '复制当前草稿')}
               {...tm('E.copy-prompt-button')}
             >
               {copied
@@ -1354,7 +1360,7 @@ export function BuilderPage() {
             disabled={!workspaceReady || saving}
             aria-busy={draftLoading || saving}
             onChange={(e) => onPromptChange(e.target.value)}
-            placeholder={promptPlaceholder}
+            placeholder={t(promptPlaceholder)}
             className='min-h-[46dvh] resize-y bg-(--background) text-base leading-7 focus:border-(--border) focus:ring-0'
             {...tm('E.prompt-input')}
           />
@@ -1364,7 +1370,7 @@ export function BuilderPage() {
             className={`shrink-0 font-mono text-xs ${
               overLimit ? 'text-(--accent)' : 'text-(--foreground-muted)'
             }`}
-            title='按汉字或英文词计数（非 token）'
+            title={t('按汉字或英文词计数（非 token）')}
             {...tm('E.length-counter')}
           >
             {units} / {promptUnitLimit ?? '—'}
@@ -1373,7 +1379,7 @@ export function BuilderPage() {
         {overLimit
           ? (
             <p role='alert' className='text-xs text-(--accent)'>
-              当前策略超过字数上限，请精简后再保存。
+              {t('当前策略超过字数上限，请精简后再保存。')}
             </p>
           )
           : null}
@@ -1383,9 +1389,9 @@ export function BuilderPage() {
               <label className='space-y-1.5 text-sm text-(--foreground-subtle)'>
                 <span
                   className='block'
-                  title='角色决定你在这一局里的身份与筹码'
+                  title={t('角色决定你在这一局里的身份与筹码')}
                 >
-                  出场角色
+                  {t('出场角色')}
                 </span>
                 <div
                   className='w-[min(14rem,calc(100vw-3rem))]'
@@ -1394,14 +1400,19 @@ export function BuilderPage() {
                   {boundRoleKey
                     ? (
                       <p className='py-2 font-medium text-(--foreground)'>
-                        {roleByKey(roleModule, boundRoleKey)?.name ??
-                          boundRoleKey} · 角色已固定
+                        {t(
+                          '{0} · 角色已固定',
+                          t(
+                            roleByKey(roleModule, boundRoleKey)?.name ??
+                              boundRoleKey,
+                          ),
+                        )}
                       </p>
                     )
                     : (
                       <Select
                         key={`role:${saving}`}
-                        placeholder='选择角色'
+                        placeholder={t('选择角色')}
                         value={roleKey}
                         className='h-11 md:h-10'
                         disabled={!workspaceReady || saving}
@@ -1414,7 +1425,7 @@ export function BuilderPage() {
                       >
                         {roles.map((role) => (
                           <SelectItem key={role.key} value={role.key}>
-                            {role.name}
+                            {t(role.name)}
                           </SelectItem>
                         ))}
                       </Select>
@@ -1426,9 +1437,9 @@ export function BuilderPage() {
           <label className='space-y-1.5 text-sm text-(--foreground-subtle)'>
             <span
               className='block'
-              title='模型影响 AI 的表达风格和推理能力'
+              title={t('模型影响 AI 的表达风格和推理能力')}
             >
-              模型
+              {t('模型')}
             </span>
             <div
               className='w-[min(14rem,calc(100vw-3rem))]'
@@ -1467,7 +1478,7 @@ export function BuilderPage() {
               recovery != null}
             {...tm('E.save-button')}
           >
-            {saving ? '保存中…' : express ? '保存版本' : '保存并返回主页'}
+            {t(saving ? '保存中…' : express ? '保存版本' : '保存并返回主页')}
           </Button>
           {lastEvent
             ? (
@@ -1475,7 +1486,7 @@ export function BuilderPage() {
                 className='text-xs text-(--foreground-muted)'
                 {...tm('E.autosave-status')}
               >
-                {lastEvent}
+                {t(lastEvent)}
               </span>
             )
             : null}
@@ -1486,7 +1497,7 @@ export function BuilderPage() {
               className='text-xs text-(--foreground-muted)'
               {...tm('E.role-pitch')}
             >
-              {selectedRole.pitch}
+              {t(selectedRole.pitch)}
             </p>
           )
           : null}
@@ -1495,38 +1506,42 @@ export function BuilderPage() {
       {express && latestVersion
         ? (
           <section
-            aria-label='出战'
+            aria-label={t('出战')}
             className='space-y-3 rounded-xl border border-(--border-soft) p-4'
             data-testid='first-battle-start'
           >
             <p className='font-semibold'>
-              出战 {versionTag(latestVersion, versions)}（{versionIDLabel(
-                latestVersion.id,
-              )}）
+              {t(
+                '出战 {0}（{1}）',
+                versionTag(latestVersion, versions),
+                versionIDLabel(
+                  latestVersion.id,
+                ),
+              )}
             </p>
             <BattleAvailabilityNotice quoteState={quoteState} />
             {unsavedFirstBattleChanges
               ? (
                 <p role='status' className='text-sm text-(--warning)'>
-                  有未保存的修改，出战将使用已保存版本。
+                  {t('有未保存的修改，出战将使用已保存版本。')}
                 </p>
               )
               : null}
-            {presetError ? <p role='alert'>{presetError}</p> : null}
-            {startError ? <p role='alert'>{startError}</p> : null}
-            {attemptError ? <p role='alert'>{attemptError}</p> : null}
+            {presetError ? <p role='alert'>{t(presetError)}</p> : null}
+            {startError ? <p role='alert'>{t(startError)}</p> : null}
+            {attemptError ? <p role='alert'>{t(attemptError)}</p> : null}
             {startAttempt?.status === 'accepted' && startAttempt.matchID != null
               ? (
                 <ButtonLink
                   to={`/matches/${startAttempt.matchID}?express=1`}
                 >
-                  查看对战 #{startAttempt.matchID}
+                  {t('查看对战 #{0}', startAttempt.matchID)}
                 </ButtonLink>
               )
               : startAttempt?.status === 'pending' && !starting
               ? (
                 <p role='status'>
-                  对战请求结果尚未确认，请先查看历史记录。
+                  {t('对战请求结果尚未确认，请先查看历史记录。')}
                 </p>
               )
               : (
@@ -1539,7 +1554,7 @@ export function BuilderPage() {
                   disabled={saving || starting || !presetKey ||
                     !!attemptError || recovery != null || insufficientPoints}
                 >
-                  {starting ? '出战中…' : '出战'}
+                  {t(starting ? '出战中…' : '出战')}
                 </Button>
               )}
             {(!expressDependenciesReady || presetError) && !starting
@@ -1548,14 +1563,14 @@ export function BuilderPage() {
                   variant='secondary'
                   onClick={() => setConfigurationAttempt((value) => value + 1)}
                 >
-                  重新加载
+                  {t('重新加载')}
                 </Button>
               )
               : null}
             {startAttempt?.status === 'pending' || attemptError
               ? (
                 <Link className='block text-sm underline' to='/matches'>
-                  查看历史
+                  {t('查看历史')}
                 </Link>
               )
               : null}
@@ -1573,7 +1588,7 @@ export function BuilderPage() {
           value='role-template'
           title={
             <span {...tm('E.role-template-toggle')}>
-              角色系统提示词
+              {t('角色系统提示词')}
             </span>
           }
         >
@@ -1581,7 +1596,7 @@ export function BuilderPage() {
             className='whitespace-pre-wrap text-xs leading-relaxed text-(--foreground-subtle)'
             {...tm('E.role-template-text')}
           >
-            {roleTemplate}
+            <ReferenceText source={roleTemplate} />
           </p>
         </AccordionItem>
         {judgePrompt
@@ -1589,10 +1604,10 @@ export function BuilderPage() {
             <AccordionItem
               id='builder-judge-prompt'
               value='judge-prompt'
-              title='裁判系统提示词'
+              title={t('裁判系统提示词')}
             >
               <p className='whitespace-pre-wrap text-xs leading-relaxed text-(--foreground-subtle)'>
-                {judgePrompt}
+                <ReferenceText source={judgePrompt} />
               </p>
             </AccordionItem>
           )

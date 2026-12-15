@@ -1,3 +1,4 @@
+import { useLocale, useTranslate } from '../i18n/language'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -20,6 +21,8 @@ const TIERS: { key: AchievementTier; name: string }[] = [
 ]
 
 export function AchievementsPage() {
+  const t = useTranslate()
+
   const { account } = useAuth()
   const { data, loading, error, refreshError, reload } = usePageQuery(
     achievementsQuery(account!.id),
@@ -39,12 +42,12 @@ export function AchievementsPage() {
     <div className='space-y-8'>
       <header>
         <h1 className='text-2xl font-black tracking-tight text-(--foreground)'>
-          成就中心
+          {t('成就中心')}
         </h1>
         {data
           ? (
             <p className='mt-3 text-sm text-(--foreground-muted)'>
-              已获得 {earned} / {data.achievements.length}
+              {t('已获得 {0} / {1}', earned, data.achievements.length)}
             </p>
           )
           : null}
@@ -56,11 +59,15 @@ export function AchievementsPage() {
             className='flex flex-wrap items-center gap-3 text-sm text-(--warning)'
           >
             <p>
-              {data
-                ? '成就更新失败，正在显示上次的收藏。'
-                : '暂时无法加载成就，请重试。'}
+              {t(
+                data
+                  ? '成就更新失败，正在显示上次的收藏。'
+                  : '暂时无法加载成就，请重试。',
+              )}
             </p>
-            <Button variant='secondary' onClick={reload}>重新加载</Button>
+            <Button variant='secondary' onClick={reload}>
+              {t('重新加载')}
+            </Button>
           </div>
         )
         : null}
@@ -73,6 +80,8 @@ export function AchievementsPage() {
 export function AchievementCollection(
   { achievements }: { achievements: AchievementDTO[] },
 ) {
+  const t = useTranslate()
+
   return (
     <div className='space-y-9'>
       {TIERS.map((tier) => {
@@ -88,7 +97,7 @@ export function AchievementCollection(
                 id={`achievement-tier-${tier.key}`}
                 className={`achievement-tier achievement-tier-${tier.key}`}
               >
-                {tier.name}级成就
+                {t('{0}级成就', t(tier.name))}
               </h2>
               <span className='text-xs text-(--foreground-subtle)'>
                 {items.filter((item) => item.unlocked).length} / {items.length}
@@ -114,17 +123,17 @@ export function AchievementCollection(
                         />
                         <div className='mt-3 space-y-2'>
                           <h3 className='text-sm font-semibold text-(--foreground)'>
-                            {item.title}
+                            {t(item.title)}
                           </h3>
                           {item.flavor.trim()
                             ? (
                               <p className='text-sm text-(--foreground-subtle)'>
-                                “{item.flavor.trim()}”
+                                “{t(item.flavor.trim())}”
                               </p>
                             )
                             : null}
                           <p className='text-sm leading-relaxed text-(--foreground-muted)'>
-                            {item.description}
+                            {t(item.description)}
                           </p>
                           <AchievementDate achievement={item} />
                         </div>
@@ -133,7 +142,7 @@ export function AchievementCollection(
                     : (
                       <div
                         role='img'
-                        aria-label='未解锁成就'
+                        aria-label={t('未解锁成就')}
                         className='achievement-locked'
                       >
                         <span aria-hidden='true'>?</span>
@@ -152,10 +161,12 @@ export function AchievementCollection(
 function AchievementDate(
   { achievement }: { achievement: EarnedAchievementDTO },
 ) {
+  const t = useTranslate()
+  const locale = useLocale()
   const date = new Date(achievement.unlockedAt * 1000)
   const dateText = (
     <time dateTime={date.toISOString()}>
-      {date.toLocaleDateString('zh-CN')} 获得
+      {t('{0} 获得', t(date.toLocaleDateString(locale)))}
     </time>
   )
   return achievement.matchID != null

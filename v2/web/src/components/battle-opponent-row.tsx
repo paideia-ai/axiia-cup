@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Swords } from 'lucide-react'
 import { type ButtonHTMLAttributes, useId } from 'react'
 import { playButtonHover } from '../lib/sound'
@@ -13,13 +14,15 @@ export function BattleOpponentRow(
   { label, detail, pending = false, className, ...props }:
     BattleOpponentRowProps,
 ) {
+  const t = useTranslate()
+
   // The accessible name replaces the button's text, so expose the opponent's
   // role and model as its description.
   const detailID = useId()
   return (
     <button
       type='button'
-      aria-label={`与${label}对战`}
+      aria-label={t('与{0}对战', label)}
       aria-describedby={detailID}
       onPointerEnter={playButtonHover}
       className={cn(
@@ -45,7 +48,7 @@ export function BattleOpponentRow(
       {pending
         ? (
           <span className='shrink-0 text-xs text-(--foreground-subtle)'>
-            正在创建…
+            {t('正在创建…')}
           </span>
         )
         : (

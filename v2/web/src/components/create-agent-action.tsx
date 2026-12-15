@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { sideDisplayName } from '../lib/side-display-name'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -77,6 +78,8 @@ export function CreateAgentAction({
   oppositeOnPage?: boolean
   onPendingChange?: (pending: boolean) => void
 }) {
+  const t = useTranslate()
+
   const navigate = useNavigate()
   const location = useLocation()
   const currentLocation = useRef(location.key)
@@ -180,7 +183,7 @@ export function CreateAgentAction({
     : (
       <NewAgentButton
         role={roleName}
-        label={factions ? `新建 ${roleName}` : undefined}
+        label={t(factions ? `新建 ${roleName}` : undefined)}
         attention={attention}
         disabled={busy}
         onClick={begin}
@@ -209,16 +212,18 @@ export function CreateAgentAction({
       </span>
       {choosing && (
         <Modal
-          title={`选择${roleName}的角色`}
+          title={t('选择{0}的角色', t(roleName))}
           onClose={() => {
             if (!busy) setChoosing(false)
           }}
         >
           <p className='text-sm text-(--foreground-subtle)'>
-            先选择角色，再创建智能体。角色创建后固定，所有策略版本都将使用这个角色。
+            {t(
+              '先选择角色，再创建智能体。角色创建后固定，所有策略版本都将使用这个角色。',
+            )}
           </p>
           <fieldset disabled={busy} className='space-y-3'>
-            <legend className='sr-only'>出场角色</legend>
+            <legend className='sr-only'>{t('出场角色')}</legend>
             {roles.map((option) => (
               <label
                 key={option.key}
@@ -232,16 +237,16 @@ export function CreateAgentAction({
                   onChange={() => setSelectedRole(option.key)}
                 />
                 <span>
-                  <span className='block font-medium'>{option.name}</span>
+                  <span className='block font-medium'>{t(option.name)}</span>
                   <span className='mt-1 block text-sm text-(--foreground-subtle)'>
-                    {option.pitch}
+                    {t(option.pitch)}
                   </span>
                 </span>
               </label>
             ))}
           </fieldset>
           {error && (
-            <p role='alert' className='text-sm text-(--accent)'>{error}</p>
+            <p role='alert' className='text-sm text-(--accent)'>{t(error)}</p>
           )}
           <div className='flex justify-end gap-2'>
             <Button
@@ -249,7 +254,7 @@ export function CreateAgentAction({
               disabled={busy}
               onClick={() => setChoosing(false)}
             >
-              取消
+              {t('取消')}
             </Button>
             <Button
               data-track='create-agent'
@@ -258,14 +263,14 @@ export function CreateAgentAction({
                 if (selectedRole) void submit(selectedRole)
               }}
             >
-              {busy ? '创建中…' : '创建智能体'}
+              {t(busy ? '创建中…' : '创建智能体')}
             </Button>
           </div>
         </Modal>
       )}
       {error && !choosing && (
         <div className='w-full space-y-2 text-sm' {...tm('E.new-agent-error')}>
-          <p role='alert' className='text-(--accent)'>{error}</p>
+          <p role='alert' className='text-(--accent)'>{t(error)}</p>
           {gate && (
             <div {...tm('E.new-agent-gate')}>
               <SideEntryAction
@@ -276,9 +281,9 @@ export function CreateAgentAction({
                 marker={tm('E.new-agent-gate-switch')['data-tm']}
                 variant='secondary'
                 ifEmpty={oppositeOnPage ? 'hide' : 'create'}
-                createLabel={`创建${oppositeName}智能体`}
+                createLabel={t('创建{0}智能体', t(oppositeName))}
               >
-                去完善{oppositeName}智能体
+                {t('去完善{0}智能体', t(oppositeName))}
               </SideEntryAction>
             </div>
           )}

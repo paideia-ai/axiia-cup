@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { useState } from 'react'
 
 import { ApiError, auth } from '../../api/client'
@@ -10,6 +11,8 @@ import { messageOf } from '../../lib/use-async'
 import { tm } from '../../testmode/mark'
 
 export function BindPhoneCard() {
+  const t = useTranslate()
+
   const { account, bindPhone } = useAuth()
   const cooldown = useCooldown()
   const [phone, setPhone] = useState('')
@@ -59,21 +62,21 @@ export function BindPhoneCard() {
     <Card {...tm('K.bind-phone-card')}>
       <CardContent className='space-y-3 pt-5'>
         <h2 className='text-sm font-semibold text-(--foreground)'>
-          {account.phone ? '更换手机号' : '绑定手机号'}
+          {t(account.phone ? '更换手机号' : '绑定手机号')}
         </h2>
         <p className='text-xs text-(--foreground-muted)'>
-          绑定后可用手机号验证码登录。
+          {t('绑定后可用手机号验证码登录。')}
         </p>
         <form className='space-y-3' onSubmit={submit}>
           <div className='flex gap-2'>
             <Input
-              aria-label='手机号'
+              aria-label={t('手机号')}
               autoComplete='tel'
               inputMode='numeric'
               name='phone'
               {...tm('K.bind-phone-input')}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder='中国大陆手机号'
+              placeholder={t('中国大陆手机号')}
               value={phone}
             />
             <Button
@@ -84,20 +87,24 @@ export function BindPhoneCard() {
               type='button'
               variant='secondary'
             >
-              {cooldown.remaining > 0 ? `${cooldown.remaining}s` : '发送验证码'}
+              {t(
+                cooldown.remaining > 0
+                  ? `${cooldown.remaining}s`
+                  : '发送验证码',
+              )}
             </Button>
           </div>
           {sent
             ? (
               <Input
-                aria-label='验证码'
+                aria-label={t('验证码')}
                 autoComplete='one-time-code'
                 inputMode='numeric'
                 maxLength={6}
                 name='code'
                 {...tm('K.bind-code-input')}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder='6 位验证码'
+                placeholder={t('6 位验证码')}
                 value={code}
               />
             )
@@ -105,7 +112,7 @@ export function BindPhoneCard() {
           {error
             ? (
               <p className='text-sm text-(--accent)' {...tm('K.bind-error')}>
-                {error}
+                {t(error)}
               </p>
             )
             : null}
@@ -114,7 +121,7 @@ export function BindPhoneCard() {
             type='submit'
             {...tm('K.bind-submit-button')}
           >
-            {busy ? '处理中…' : '确认绑定'}
+            {t(busy ? '处理中…' : '确认绑定')}
           </Button>
         </form>
       </CardContent>

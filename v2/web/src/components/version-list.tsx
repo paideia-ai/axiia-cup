@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { versionIDLabel } from '../lib/version-label'
 import { playButtonHover, playSound, unlockAudio } from '../lib/sound'
 import { Check, ChevronDown, ChevronUp, Copy, Sword } from 'lucide-react'
@@ -53,6 +54,8 @@ export function VersionList({
   detailsMissing,
   selectedVersionID,
 }: VersionListProps) {
+  const t = useTranslate()
+
   const [expanded, setExpanded] = useState<Record<number, boolean>>({})
   const [overflows, setOverflows] = useState<Record<number, boolean>>({})
   const [copied, setCopied] = useState<number | null>(null)
@@ -142,7 +145,7 @@ export function VersionList({
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <div className='flex items-center gap-1'>
           <h2 className='text-sm font-semibold text-(--foreground)'>
-            版本（{sorted.length}）
+            {t('版本（{0}）', sorted.length)}
           </h2>
           {headingAction}
         </div>
@@ -152,7 +155,7 @@ export function VersionList({
               className='text-[11px] text-(--foreground-muted)'
               {...tm('E.version-list-aside')}
             >
-              {nextVersionCopy(sorted.length)}
+              {t(nextVersionCopy(sorted.length))}
             </span>
           )
           : headingAside}
@@ -165,7 +168,7 @@ export function VersionList({
             {...tm('E.version-empty')}
           >
             <p className='text-sm font-medium text-(--foreground)'>
-              还没有保存过版本
+              {t('还没有保存过版本')}
             </p>
           </div>
         )
@@ -199,7 +202,7 @@ export function VersionList({
                           {tag}
                         </span>
                         {version.id === selectedVersionID && (
-                          <Badge tone='info'>正在查看</Badge>
+                          <Badge tone='info'>{t('正在查看')}</Badge>
                         )}
                         {!detailsMissing?.(version.id)
                           ? (
@@ -219,14 +222,16 @@ export function VersionList({
                               <span className='inline-flex items-center gap-3 whitespace-nowrap text-xs text-(--foreground-muted)'>
                                 <Link
                                   to={`/matches?version=${version.id}`}
-                                  aria-label={`${
-                                    recordCopy(version)
-                                  }，查看 ${tag} 的对局记录`}
+                                  aria-label={t(
+                                    '{0}，查看 {1} 的对局记录',
+                                    t(recordCopy(version)),
+                                    tag,
+                                  )}
                                   className='inline-flex min-h-6 items-center rounded-sm text-(--foreground-subtle) hover:text-(--foreground) focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-(--foreground-subtle)'
                                   data-testid='version-record'
                                   {...tm('E.version-record')}
                                 >
-                                  {recordCopy(version)}
+                                  {t(recordCopy(version))}
                                 </Link>
                                 {savedAtCopy(version)
                                   ? (
@@ -234,7 +239,7 @@ export function VersionList({
                                       data-testid='version-time'
                                       {...tm('E.version-time')}
                                     >
-                                      {savedAtCopy(version)}
+                                      {t(savedAtCopy(version))}
                                     </span>
                                   )
                                   : null}
@@ -256,22 +261,28 @@ export function VersionList({
                               ? 'border-(--accent) bg-(--accent) text-white hover:bg-(--accent-hover)'
                               : 'border-(--border) text-(--foreground-subtle) hover:border-(--foreground-muted)'
                           }`}
-                          aria-label={`将 ${tag} 设为${
-                            roleContext
-                              ? currentRoleIdentity({
-                                ...roleContext,
-                                options: version.options,
-                                role: version.role,
-                                fallback: sideName,
-                              }).name
-                              : sideName ?? ''
-                          }参赛版本`}
+                          aria-label={t(
+                            '将 {0} 设为{1}参赛版本',
+                            tag,
+                            t(
+                              roleContext
+                                ? currentRoleIdentity({
+                                  ...roleContext,
+                                  options: version.options,
+                                  role: version.role,
+                                  fallback: sideName,
+                                }).name
+                                : sideName ?? '',
+                            ),
+                          )}
                           aria-pressed={version.isEntry}
-                          title={version.isEntry
-                            ? '已用此版本参赛'
-                            : pendingEntryID === version.id
-                            ? '正在设置参赛版本'
-                            : '用此版本参赛'}
+                          title={t(
+                            version.isEntry
+                              ? '已用此版本参赛'
+                              : pendingEntryID === version.id
+                              ? '正在设置参赛版本'
+                              : '用此版本参赛',
+                          )}
                           disabled={entryBusy}
                           aria-busy={pendingEntryID === version.id || undefined}
                           onClick={() => {
@@ -290,7 +301,7 @@ export function VersionList({
                           className='ph-no-capture break-words text-xs text-(--foreground-subtle)'
                           {...tm('E.version-note')}
                         >
-                          备注：{version.note.trim()}
+                          {t('备注：{0}', version.note.trim())}
                         </p>
                       )
                       : null}
@@ -306,11 +317,13 @@ export function VersionList({
                       }`}
                       {...tm('E.version-prompt')}
                     >
-                      {unavailable
-                        ? '列表未提供此版本正文。'
-                        : isExpanded
-                        ? version.prompt
-                        : version.prompt.replace(/\n\s*\n/g, '\n')}
+                      {t(
+                        unavailable
+                          ? '列表未提供此版本正文。'
+                          : isExpanded
+                          ? version.prompt
+                          : version.prompt.replace(/\n\s*\n/g, '\n'),
+                      )}
                     </p>
 
                     <div className='relative flex items-center gap-1.5'>
@@ -319,8 +332,10 @@ export function VersionList({
                         size='sm'
                         variant='ghost'
                         className='h-11 w-11 shrink-0 cursor-pointer p-0 md:h-8 md:w-8'
-                        aria-label={`复制 ${tag} 提示词`}
-                        title={copied === version.id ? '已复制' : '复制提示词'}
+                        aria-label={t('复制 {0} 提示词', tag)}
+                        title={t(
+                          copied === version.id ? '已复制' : '复制提示词',
+                        )}
                         disabled={unavailable}
                         onClick={() => void copyPrompt(version)}
                         {...tm('E.copy-button')}
@@ -343,7 +358,7 @@ export function VersionList({
                           size='sm'
                           variant='secondary'
                           className='h-11 cursor-pointer gap-1.5 px-3 md:h-8'
-                          aria-label={`用 ${tag} 出战`}
+                          aria-label={t('用 {0} 出战', tag)}
                           disabled={unavailable}
                           onPointerEnter={playButtonHover}
                           onClick={() => {
@@ -354,7 +369,7 @@ export function VersionList({
                           {...tm('E.field-button')}
                         >
                           <Sword aria-hidden='true' className='h-4 w-4' />
-                          出战
+                          {t('出战')}
                         </Button>
                       </span>
                       {overflows[version.id]
@@ -365,10 +380,12 @@ export function VersionList({
                             variant='ghost'
                             className='ml-auto h-11 w-11 shrink-0 cursor-pointer p-0 md:h-8 md:w-8'
                             aria-expanded={isExpanded}
-                            aria-label={isExpanded
-                              ? `收起 ${tag} 全文`
-                              : `展开 ${tag} 全文`}
-                            title={isExpanded ? '收起全文' : '展开全文'}
+                            aria-label={t(
+                              isExpanded
+                                ? `收起 ${tag} 全文`
+                                : `展开 ${tag} 全文`,
+                            )}
+                            title={t(isExpanded ? '收起全文' : '展开全文')}
                             disabled={unavailable}
                             onClick={() => toggleExpanded(version.id)}
                             {...tm('E.expand-button')}
@@ -392,7 +409,7 @@ export function VersionList({
                       {copied === version.id
                         ? (
                           <span role='status' className='sr-only'>
-                            {tag} 已复制
+                            {t('{0} 已复制', tag)}
                           </span>
                         )
                         : null}
@@ -402,7 +419,7 @@ export function VersionList({
                             role='alert'
                             className='absolute bottom-full left-0 z-10 mb-2 max-w-full rounded-md border border-(--border) bg-(--surface) px-3 py-2 text-xs text-(--warning) shadow-lg'
                           >
-                            复制失败，请展开全文后手动复制。
+                            {t('复制失败，请展开全文后手动复制。')}
                           </p>
                         )
                         : null}

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import { initialLanguage } from './i18n/catalog'
 import App from './app'
 import { AuthProvider } from './context/auth'
 import { initAnalytics } from './lib/analytics'
@@ -13,6 +14,14 @@ if (!rootElement) {
 }
 
 async function boot() {
+  if (
+    import.meta.env.MODE === 'language-preview' &&
+    location.pathname === '/motion'
+  ) {
+    const { MotionComparison } = await import('../preview/language/motion')
+    createRoot(rootElement!).render(<MotionComparison />)
+    return
+  }
   // Production builds on a real host only (see lib/analytics.ts); never blocks
   // the render.
   void initAnalytics()
@@ -29,5 +38,7 @@ async function boot() {
   )
 }
 void boot().catch(() => {
-  rootElement.textContent = '演示加载失败，请刷新页面重试。'
+  rootElement.textContent = initialLanguage() === 'en'
+    ? 'Failed to load demo. Please refresh the page and try again.'
+    : '演示加载失败，请刷新页面重试。'
 })

@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { PageLoading } from '../components/page-loading'
 import { notificationsQuery } from '../lib/navigation-queries'
 import { CheckCheck, Trash2 } from 'lucide-react'
@@ -69,6 +70,8 @@ const NO_MUTATIONS: NotificationMutations = {
 }
 
 export function NotificationsPage() {
+  const t = useTranslate()
+
   const { data, error, loading, reload } = usePageQuery(notificationsQuery())
   const [actionError, setActionError] = useState<string | null>(null)
   const [acting, setActing] = useState(false)
@@ -142,7 +145,7 @@ export function NotificationsPage() {
 
   const clearAll = async () => {
     // 清除是破坏性动作：先确认再发。
-    if (!globalThis.confirm('清空全部通知？此操作不可恢复。')) return
+    if (!globalThis.confirm(t('清空全部通知？此操作不可恢复。'))) return
     setActing(true)
     setActionError(null)
     // 乐观清空：失败撤销变更并 reload() 找回列表。
@@ -197,12 +200,12 @@ export function NotificationsPage() {
             className='text-2xl font-black tracking-tight text-(--foreground)'
             {...tm('I.page-title')}
           >
-            通知
+            {t('通知')}
           </h1>
           {unread > 0
             ? (
               <Badge tone='accent' {...tm('I.unread-badge')}>
-                {unread} 条未读
+                {t('{0} 条未读', unread)}
               </Badge>
             )
             : null}
@@ -218,7 +221,7 @@ export function NotificationsPage() {
                 {...tm('I.read-all-button')}
               >
                 <CheckCheck className='mr-1.5 h-4 w-4' />
-                全部已读
+                {t('全部已读')}
               </Button>
               <Button
                 size='sm'
@@ -229,7 +232,7 @@ export function NotificationsPage() {
                 {...tm('I.clear-button')}
               >
                 <Trash2 className='mr-1.5 h-4 w-4' />
-                清除
+                {t('清除')}
               </Button>
             </div>
           )
@@ -239,7 +242,7 @@ export function NotificationsPage() {
       {actionError
         ? (
           <p className='text-sm text-(--accent)' {...tm('I.action-error')}>
-            {actionError}
+            {t(actionError)}
           </p>
         )
         : null}
@@ -251,7 +254,11 @@ export function NotificationsPage() {
       {loading && data == null
         ? <PageLoading variant='list' {...tm('I.loading')} />
         : error && data == null
-        ? <p className='text-sm text-(--accent)' {...tm('I.error')}>{error}</p>
+        ? (
+          <p className='text-sm text-(--accent)' {...tm('I.error')}>
+            {t(error)}
+          </p>
+        )
         : groups.length > 0
         ? (
           <div className='space-y-4' {...tm('I.group-list')}>
@@ -261,7 +268,7 @@ export function NotificationsPage() {
                   className='text-[11px] font-semibold tracking-[0.14em] text-(--foreground-muted) uppercase'
                   {...tm('I.group-title')}
                 >
-                  {group.title}
+                  {t(group.title)}
                 </p>
                 {group.items.map((notification) => (
                   <NotificationRow
@@ -278,7 +285,7 @@ export function NotificationsPage() {
         )
         : (
           <p className='text-sm text-(--foreground-subtle)' {...tm('I.empty')}>
-            暂无通知。
+            {t('暂无通知。')}
           </p>
         )}
     </div>
@@ -294,6 +301,8 @@ function NotificationRow({
   onFollow: () => void
   onMarkRead: () => void
 }) {
+  const t = useTranslate()
+
   const link = linkOf(notification)
   const isAchievement = notification.kind === 'achievement_unlocked'
   const body = isAchievement ? notification.body?.trim() : notification.body
@@ -313,7 +322,7 @@ function NotificationRow({
                 tone={PVP_KINDS.has(notification.kind) ? 'accent' : 'info'}
                 {...tm('I.kind-badge')}
               >
-                {kindLabel(notification.kind)}
+                {t(kindLabel(notification.kind))}
               </Badge>
               {
                 /* G25：title/body 服务端渲染，客户端只展示；老服务器缺席
@@ -325,7 +334,7 @@ function NotificationRow({
                     className='ph-no-capture text-sm font-medium text-(--foreground)'
                     {...tm('I.notification-title')}
                   >
-                    {notification.title}
+                    {t(notification.title)}
                   </span>
                 )
                 : null}
@@ -336,7 +345,7 @@ function NotificationRow({
                   className='ph-no-capture mt-1 text-sm leading-relaxed text-(--foreground-subtle)'
                   {...tm('I.notification-body')}
                 >
-                  {isAchievement ? `“${body}”` : body}
+                  {isAchievement ? `“${t(body)}”` : t(body)}
                 </p>
               )
               : null}
@@ -348,11 +357,13 @@ function NotificationRow({
                   className='mt-1 inline-block text-xs text-(--accent)'
                   {...tm('I.detail-link')}
                 >
-                  {notification.kind === 'achievement_unlocked'
-                    ? '查看成就 →'
-                    : notification.link
-                    ? '查看详情 →'
-                    : `查看对战 #${notification.matchID}`}
+                  {t(
+                    notification.kind === 'achievement_unlocked'
+                      ? '查看成就 →'
+                      : notification.link
+                      ? '查看详情 →'
+                      : `查看对战 #${notification.matchID}`,
+                  )}
                 </Link>
               )
               : null}
@@ -366,7 +377,7 @@ function NotificationRow({
               onClick={onMarkRead}
               {...tm('I.mark-read-button')}
             >
-              标为已读
+              {t('标为已读')}
             </Button>
           )
           : null}

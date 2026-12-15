@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { useState } from 'react'
 
 import { ApiError, auth } from '../../api/client'
@@ -22,6 +23,8 @@ export function PhoneAuthForm({
   withInvite,
   initialInviteCode = '',
 }: Props) {
+  const t = useTranslate()
+
   const { verifyPhone } = useAuth()
   const cooldown = useCooldown()
   const [phone, setPhone] = useState('')
@@ -93,22 +96,22 @@ export function PhoneAuthForm({
       {withInvite
         ? (
           <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-            <span>注册码</span>
+            <span>{t('注册码')}</span>
             <Input
               name='inviteCode'
               {...tm('B.phone-invite-input')}
               onChange={(e) => setInviteCode(e.target.value)}
-              placeholder='邀请注册码'
+              placeholder={t('邀请注册码')}
               value={inviteCode}
             />
             <span className='text-xs text-(--foreground-muted)'>
-              从群聊或活动页面获取
+              {t('从群聊或活动页面获取')}
             </span>
           </label>
         )
         : null}
       <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-        <span>手机号</span>
+        <span>{t('手机号')}</span>
         <div className='flex gap-2'>
           <Input
             autoComplete='tel'
@@ -116,7 +119,7 @@ export function PhoneAuthForm({
             name='phone'
             {...tm('B.phone-input')}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder='中国大陆手机号'
+            placeholder={t('中国大陆手机号')}
             value={phone}
           />
           <Button
@@ -127,7 +130,9 @@ export function PhoneAuthForm({
             variant='secondary'
             {...tm('B.send-code-button')}
           >
-            {cooldown.remaining > 0 ? `${cooldown.remaining}s` : '发送验证码'}
+            {t(
+              cooldown.remaining > 0 ? `${cooldown.remaining}s` : '发送验证码',
+            )}
           </Button>
         </div>
       </label>
@@ -135,7 +140,7 @@ export function PhoneAuthForm({
         ? (
           <>
             <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-              <span>验证码</span>
+              <span>{t('验证码')}</span>
               <Input
                 autoComplete='one-time-code'
                 inputMode='numeric'
@@ -143,19 +148,19 @@ export function PhoneAuthForm({
                 name='code'
                 {...tm('B.sms-code-input')}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder='6 位数字'
+                placeholder={t('6 位数字')}
                 value={code}
               />
             </label>
             {needsName
               ? (
                 <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-                  <span>昵称</span>
+                  <span>{t('昵称')}</span>
                   <Input
                     name='displayName'
                     {...tm('B.phone-name-input')}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder='你的名字'
+                    placeholder={t('你的名字')}
                     value={displayName}
                   />
                 </label>
@@ -167,7 +172,7 @@ export function PhoneAuthForm({
       {error
         ? (
           <p className='text-sm text-(--accent)' {...tm('B.phone-error')}>
-            {error}
+            {t(error)}
           </p>
         )
         : null}
@@ -178,7 +183,7 @@ export function PhoneAuthForm({
         data-track={needsName ? 'phone-signup-submit' : 'phone-login-submit'}
         {...tm('B.phone-submit-button')}
       >
-        {isBusy ? '处理中…' : needsName ? '创建账户' : '登录'}
+        {t(isBusy ? '处理中…' : needsName ? '创建账户' : '登录')}
       </Button>
     </form>
   )

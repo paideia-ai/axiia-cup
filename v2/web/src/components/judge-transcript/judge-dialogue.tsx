@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { useRef } from 'react'
 import { JudgeSidebarTrend } from './judge-sidebar-trend'
 import { useAlignedJudgeNotes } from './use-aligned-judge-notes'
@@ -30,6 +31,8 @@ interface Chunk {
 }
 
 export function JudgeDialogue(props: JudgeDialoguePresentation) {
+  const t = useTranslate()
+
   const { groups, beats, revealedKeys, labels, renderGroup, showTrace } = props
   const compact = useCompactJudgeLayout()
   const root = useRef<HTMLDivElement>(null)
@@ -136,7 +139,9 @@ export function JudgeDialogue(props: JudgeDialoguePresentation) {
       (_, ordinal: string) => `（阶段${'一二三'.indexOf(ordinal) + 1}/3）`,
     )
   const heading = (
-    <h2 className='text-xs font-semibold text-(--foreground-muted)'>裁判 OS</h2>
+    <h2 className='text-xs font-semibold text-(--foreground-muted)'>
+      {t('裁判 OS')}
+    </h2>
   )
   const track = beats.length > 0
     ? (
@@ -151,7 +156,7 @@ export function JudgeDialogue(props: JudgeDialoguePresentation) {
     )
     : pendingCard
     ? null
-    : <p className='text-xs text-(--foreground-muted)'>等待裁判点评…</p>
+    : <p className='text-xs text-(--foreground-muted)'>{t('等待裁判点评…')}</p>
   const content = (chunk: Chunk, index: number) => (
     <div
       className='judge-transcript-chunk'
@@ -163,7 +168,7 @@ export function JudgeDialogue(props: JudgeDialoguePresentation) {
     >
       {chunk.first && (
         <h2 className='mb-3 text-xs font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-          {title(chunk.group.title)}
+          {t(title(chunk.group.title))}
         </h2>
       )}
       {renderGroup(chunk.group, chunk.range)}
@@ -174,7 +179,7 @@ export function JudgeDialogue(props: JudgeDialoguePresentation) {
     <section
       ref={root}
       className='ph-no-capture judge-transcript'
-      aria-label='对话与裁判 OS'
+      aria-label={t('对话与裁判 OS')}
     >
       {compact
         ? (chunks.length > 0 ? chunks : [null]).map((chunk, index) => (
@@ -206,7 +211,7 @@ export function JudgeDialogue(props: JudgeDialoguePresentation) {
             </div>
             <aside
               className='judge-transcript-aligned-aside'
-              aria-label='裁判 OS 侧栏'
+              aria-label={t('裁判 OS 侧栏')}
             >
               <div className='space-y-3'>{heading}{track}</div>
               {chunks.filter((chunk) => chunk.step).map((chunk) => (

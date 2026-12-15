@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
@@ -13,6 +14,7 @@ export function ReasoningFold({
   text: string
   streaming?: boolean
 }) {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
   if (!text.trim()) return null
 
@@ -27,9 +29,9 @@ export function ReasoningFold({
         <ChevronRight
           className={cn('h-3 w-3 transition-transform', open && 'rotate-90')}
         />
-        内心
+        {t('内心')}
         <span className='font-normal tracking-normal'>
-          {streaming ? '· 推演中…' : `· ${text.length} 字`}
+          {streaming ? t('· 推演中…') : t('· {0} 字', text.length)}
         </span>
       </button>
       {open

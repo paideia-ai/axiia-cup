@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Volume2, VolumeX } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 
@@ -17,14 +18,16 @@ function useSoundPreferences() {
 }
 
 export function SoundToggle() {
+  const t = useTranslate()
+
   const preferences = useSoundPreferences()
   return (
     <button
       type='button'
       data-spec='U19-C01 U19-C04 U19-C12'
-      aria-label={preferences.enabled ? '关闭音效' : '开启音效'}
+      aria-label={t(preferences.enabled ? '关闭音效' : '开启音效')}
       aria-pressed={preferences.enabled}
-      title={preferences.enabled ? '关闭音效' : '开启音效'}
+      title={t(preferences.enabled ? '关闭音效' : '开启音效')}
       className='inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-(--foreground-subtle) hover:bg-white/6 focus-visible:outline-2 focus-visible:outline-offset-2'
       onClick={() => {
         updateSoundPreferences({ enabled: !preferences.enabled })
@@ -37,6 +40,8 @@ export function SoundToggle() {
 }
 
 export function SoundControls() {
+  const t = useTranslate()
+
   const preferences = useSoundPreferences()
   return (
     <section
@@ -49,14 +54,16 @@ export function SoundControls() {
           id='sound-settings-title'
           className='text-sm font-semibold text-(--foreground)'
         >
-          音效
+          {t('音效')}
         </h2>
         <p className='mt-1 text-xs leading-relaxed text-(--foreground-muted)'>
-          编写策略、操作关键按钮、保存、出战、完局和领奖时给予声音反馈。对战结束也会在后台提醒，设置保存在此浏览器。
+          {t(
+            '编写策略、操作关键按钮、保存、出战、完局和领奖时给予声音反馈。对战结束也会在后台提醒，设置保存在此浏览器。',
+          )}
         </p>
       </div>
       <label className='flex items-center justify-between gap-3 text-sm'>
-        <span>启用音效</span>
+        <span>{t('启用音效')}</span>
         <input
           type='checkbox'
           role='switch'
@@ -69,16 +76,16 @@ export function SoundControls() {
         />
       </label>
       <label className='flex items-center gap-3 text-sm' data-spec='U19-C02'>
-        <span className='shrink-0'>音量</span>
+        <span className='shrink-0'>{t('音量')}</span>
         <input
           type='range'
-          aria-label='音量'
+          aria-label={t('音量')}
           min='0'
           max='100'
           step='1'
           value={Math.round(preferences.volume * 100)}
           disabled={!preferences.enabled}
-          aria-valuetext={`${Math.round(preferences.volume * 100)}%`}
+          aria-valuetext={t(`${Math.round(preferences.volume * 100)}%`)}
           onChange={(event) =>
             updateSoundPreferences({
               volume: Number(event.target.value) / 100,

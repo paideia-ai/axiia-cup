@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { roleIdentity } from '../lib/role-identity'
 import { useParams, useSearchParams } from 'react-router-dom'
 
@@ -9,6 +10,8 @@ import { positiveID } from '../lib/identity-links'
 import { usePageQuery } from '../lib/use-page-query'
 
 export function NPCViewPage() {
+  const t = useTranslate()
+
   const { scenarioId = '', presetKey = '' } = useParams()
   const [params] = useSearchParams()
   const matchID = positiveID(params.get('match'))
@@ -34,12 +37,14 @@ export function NPCViewPage() {
   return (
     <div className='min-w-0 w-full space-y-6' data-testid='npc-identity'>
       {!matchID
-        ? <p role='status'>请从对战中打开 NPC 资料。</p>
+        ? <p role='status'>{t('请从对战中打开 NPC 资料。')}</p>
         : profile.error
         ? (
           <div className='space-y-3'>
-            <p role='alert'>暂时无法加载该场对局的 NPC 配置。</p>
-            <Button variant='secondary' onClick={profile.reload}>重试</Button>
+            <p role='alert'>{t('暂时无法加载该场对局的 NPC 配置。')}</p>
+            <Button variant='secondary' onClick={profile.reload}>
+              {t('重试')}
+            </Button>
           </div>
         )
         : !npc
@@ -48,14 +53,14 @@ export function NPCViewPage() {
           <>
             <header className='space-y-2'>
               <h1 className='wrap-anywhere text-2xl font-bold text-(--foreground)'>
-                {roleName}「{npc.label}」
+                {t('{0}「{1}」', t(roleName), t(npc.label))}
               </h1>
               <p className='text-sm text-(--foreground-subtle)'>
-                {npc.scenarioTitle} · 官方 NPC
+                {t('{0} · 官方 NPC', t(npc.scenarioTitle))}
               </p>
             </header>
             <IdentityVersionCard
-              title='本场对局配置'
+              title={t('本场对局配置')}
               context={`对战 #${matchID}`}
               href={`/matches?${history}`}
               modelID={npc.modelID}
@@ -63,11 +68,11 @@ export function NPCViewPage() {
               winCount={npc.winCount}
               lossCount={npc.lossCount}
             />
-            <section className='space-y-3' aria-label='NPC 提示词'>
+            <section className='space-y-3' aria-label={t('NPC 提示词')}>
               <h2 className='text-base font-semibold text-(--foreground)'>
-                提示词
+                {t('提示词')}
               </h2>
-              <pre className='ph-no-capture whitespace-pre-wrap wrap-anywhere font-sans text-sm leading-7 text-(--foreground)'>{npc.prompt || '此 NPC 未配置提示词。'}</pre>
+              <pre className='ph-no-capture whitespace-pre-wrap wrap-anywhere font-sans text-sm leading-7 text-(--foreground)'>{npc.prompt || t('此 NPC 未配置提示词。')}</pre>
             </section>
           </>
         )}

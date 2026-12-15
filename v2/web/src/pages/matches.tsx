@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { versionIDLabel } from '../lib/version-label'
 import { PageLoading } from '../components/page-loading'
 import { Check, X } from 'lucide-react'
@@ -48,6 +49,8 @@ function groupHistory(list: MatchSummary[]): HistoryRow[] {
 }
 
 export function MatchesPage() {
+  const t = useTranslate()
+
   const [params, setParams] = useSearchParams()
   const scenarioID = params.get('scenario') ?? ''
   const versionID = params.get('version') ?? ''
@@ -178,43 +181,45 @@ export function MatchesPage() {
         className='text-2xl font-black tracking-tight text-(--foreground)'
         {...tm('L.page-title')}
       >
-        历史
+        {t('历史')}
       </h1>
       <div className='-mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1'>
         <p
           className='text-sm text-(--foreground-subtle)'
           {...tm('L.page-intro')}
         >
-          {npcKey
-            ? (onlyMine
-              ? '该 NPC 配置中你参与的对战记录。'
-              : '该 NPC 配置参与的对战记录。')
-            : versionID
-            ? (scoped && onlyMine
-              ? '该版本中你参与的对战记录，包含进行中的对局。'
-              : '该版本参与的对战记录，包含进行中的对局。')
-            : scenarioID
-            ? (onlyMine || !data?.list.open
-              ? '你在该场景的对战记录。'
-              : '该场景的对战记录。')
-            : data?.list.open && !onlyMine
-            ? '全部对战记录。'
-            : '你的全部对战记录。'}
+          {t(
+            npcKey
+              ? (onlyMine
+                ? '该 NPC 配置中你参与的对战记录。'
+                : '该 NPC 配置参与的对战记录。')
+              : versionID
+              ? (scoped && onlyMine
+                ? '该版本中你参与的对战记录，包含进行中的对局。'
+                : '该版本参与的对战记录，包含进行中的对局。')
+              : scenarioID
+              ? (onlyMine || !data?.list.open
+                ? '你在该场景的对战记录。'
+                : '该场景的对战记录。')
+              : data?.list.open && !onlyMine
+              ? '全部对战记录。'
+              : '你的全部对战记录。',
+          )}
         </p>
         <div className='flex max-w-full flex-wrap items-center gap-x-4 gap-y-1'>
           <Select
             value={scenarioID || ALL_SCENARIOS}
             onValueChange={(value) =>
               setScenarioID(value === ALL_SCENARIOS ? '' : value ?? '')}
-            placeholder='全部场景'
+            placeholder={t('全部场景')}
             renderValue={(value) =>
               historyScenarios.get(value) ?? '全部场景'}
             disabled={scoped || loading || !historyScenarios.size}
             className='h-9 w-40 max-w-full rounded-lg border-(--border-soft) bg-transparent px-2.5 text-xs focus:border-(--foreground-muted) focus:ring-0 focus-visible:outline focus-visible:outline-offset-3 focus-visible:outline-(--foreground-subtle) [&>span]:min-w-0 [&>span]:truncate [&>span]:text-(--foreground-subtle)'
           >
-            <SelectItem value={ALL_SCENARIOS}>全部场景</SelectItem>
+            <SelectItem value={ALL_SCENARIOS}>{t('全部场景')}</SelectItem>
             {[...historyScenarios].map(([id, title]) => (
-              <SelectItem key={id} value={id}>{title}</SelectItem>
+              <SelectItem key={id} value={id}>{t(title)}</SelectItem>
             ))}
           </Select>
           {(scoped || data?.list.open !== false) && (
@@ -232,7 +237,7 @@ export function MatchesPage() {
                   className='pointer-events-none absolute inset-0 m-auto size-3 text-(--background) opacity-0 peer-checked:opacity-100 motion-safe:transition-opacity'
                 />
               </span>
-              查看所有对局
+              {t('查看所有对局')}
             </label>
           )}
         </div>
@@ -240,7 +245,8 @@ export function MatchesPage() {
 
       {npcKey && (
         <div className='text-xs text-(--foreground-subtle)'>
-          NPC · {npcKey} · 对战 #{sourceMatchID} 的配置
+          {t('NPC · {0} · 对战 #', t(npcKey))}
+          {sourceMatchID} {t('的配置')}
         </div>
       )}
       {versionID && (
@@ -255,10 +261,13 @@ export function MatchesPage() {
                 next.delete('cursor')
                 return next
               }, { replace: true, state: { resetScroll: true } })}
-            aria-label={`清除版本 ${versionIDLabel(Number(versionID))} 筛选`}
+            aria-label={t(
+              '清除版本 {0} 筛选',
+              versionIDLabel(Number(versionID)),
+            )}
             className='inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-(--border-soft) px-3 text-(--foreground-subtle) hover:border-(--foreground-muted) hover:text-(--foreground) focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-(--foreground-subtle)'
           >
-            版本 {versionIDLabel(Number(versionID))}
+            {t('版本 {0}', versionIDLabel(Number(versionID)))}
             <X aria-hidden='true' className='size-3.5' />
           </button>
         </div>
@@ -274,9 +283,9 @@ export function MatchesPage() {
               className='text-sm text-(--accent)'
               {...tm('L.error')}
             >
-              {error}
+              {t(error)}
             </p>
-            <Button onClick={list.reload}>重试</Button>
+            <Button onClick={list.reload}>{t('重试')}</Button>
           </div>
         )
         : data && visibleMatches.length > 0
@@ -298,7 +307,7 @@ export function MatchesPage() {
                     className='px-2 pt-1 text-xs font-semibold text-(--foreground-subtle)'
                     {...tm('L.pair-header')}
                   >
-                    {pairHeader(row.challengeID, legs)}
+                    {t(pairHeader(row.challengeID, legs))}
                   </p>
                   {legs.map(matchCard)}
                 </div>
@@ -308,27 +317,29 @@ export function MatchesPage() {
         )
         : (
           <p className='text-sm text-(--foreground-subtle)' {...tm('L.empty')}>
-            {npcKey
-              ? (hiddenByOwnership
-                ? '该 NPC 配置还没有你参与的对战。勾选「查看所有对局」可查看全部对战。'
-                : '该 NPC 配置暂无可查看的对战记录。')
-              : versionID
-              ? (hiddenByOwnership
-                ? (scenarioID
-                  ? '该版本没有符合当前筛选条件的对战。试试切换场景或勾选「查看所有对局」。'
-                  : '该版本没有你参与的对战。勾选「查看所有对局」可查看全部对战。')
+            {t(
+              npcKey
+                ? (hiddenByOwnership
+                  ? '该 NPC 配置还没有你参与的对战。勾选「查看所有对局」可查看全部对战。'
+                  : '该 NPC 配置暂无可查看的对战记录。')
+                : versionID
+                ? (hiddenByOwnership
+                  ? (scenarioID
+                    ? '该版本没有符合当前筛选条件的对战。试试切换场景或勾选「查看所有对局」。'
+                    : '该版本没有你参与的对战。勾选「查看所有对局」可查看全部对战。')
+                  : scenarioID
+                  ? '该版本没有符合当前筛选条件的对战。试试切换场景。'
+                  : '该版本还没有对战记录。')
                 : scenarioID
-                ? '该版本没有符合当前筛选条件的对战。试试切换场景。'
-                : '该版本还没有对战记录。')
-              : scenarioID
-              ? (hiddenByOwnership
-                ? '没有符合筛选条件的对战。试试切换场景或勾选「查看所有对局」。'
-                : '没有符合筛选条件的对战。试试切换场景。')
-              : hiddenByOwnership
-              ? '还没有你的对战记录。勾选「查看所有对局」可查看全部对战。'
-              : data?.list.open
-              ? '还没有任何对战。到场景页构建智能体并发起对战。'
-              : '还没有对战。到场景页构建智能体并发起对战。'}
+                ? (hiddenByOwnership
+                  ? '没有符合筛选条件的对战。试试切换场景或勾选「查看所有对局」。'
+                  : '没有符合筛选条件的对战。试试切换场景。')
+                : hiddenByOwnership
+                ? '还没有你的对战记录。勾选「查看所有对局」可查看全部对战。'
+                : data?.list.open
+                ? '还没有任何对战。到场景页构建智能体并发起对战。'
+                : '还没有对战。到场景页构建智能体并发起对战。',
+            )}
           </p>
         )}
       {scoped && !error &&
@@ -339,7 +350,7 @@ export function MatchesPage() {
             disabled={loading || cursors.length === 0}
             onClick={() => setCursors(cursors.slice(0, -1))}
           >
-            上一页
+            {t('上一页')}
           </Button>
           <Button
             variant='secondary'
@@ -349,7 +360,7 @@ export function MatchesPage() {
               if (last) setCursors([...cursors, last.id])
             }}
           >
-            下一页
+            {t('下一页')}
           </Button>
         </div>
       )}

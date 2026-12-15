@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { Select as BaseSelect } from '@base-ui-components/react/select'
 import { Check, ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -28,6 +29,8 @@ export function Select({
   renderValue,
   value,
 }: SelectProps) {
+  const t = useTranslate()
+
   return (
     <BaseSelect.Root
       value={value}
@@ -35,7 +38,7 @@ export function Select({
       disabled={disabled}
     >
       <BaseSelect.Trigger
-        aria-label={placeholder}
+        aria-label={t(placeholder)}
         className={cn(
           'group flex h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-(--border) bg-white/2 px-3 text-sm text-(--foreground) outline-none transition-colors hover:border-(--foreground-muted) hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) data-[popup-open]:border-(--foreground-muted) disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none md:h-10',
           className,
@@ -55,8 +58,8 @@ export function Select({
                   : 'text-(--foreground-muted)'}
               >
                 {shown && renderValue
-                  ? renderValue(shown)
-                  : (shown ?? placeholder)}
+                  ? t(renderValue(shown))
+                  : t(shown ?? placeholder)}
               </span>
             )
           }}

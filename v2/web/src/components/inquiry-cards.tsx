@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { OutputBody, OutputBoundary, OutputText } from './emotion-playback'
 import type { SpeakerLabels } from './timeline/labels'
 import { RolePortrait } from './role-portrait'
@@ -13,6 +14,8 @@ export function InquiryCards({ answers, labels, showReasoning = false }: {
   labels?: SpeakerLabels
   showReasoning?: boolean
 }) {
+  const t = useTranslate()
+
   return (
     <div className='ph-no-capture inquiry-columns grid gap-3 md:grid-cols-2'>
       {answers.map((answer) => (
@@ -28,7 +31,7 @@ export function InquiryCards({ answers, labels, showReasoning = false }: {
               answer.side === 'a' ? 'border-l-(--accent)' : 'border-l-(--info)'
             }`}
             role='article'
-            aria-label={`问询：${answer.name}`}
+            aria-label={t('问询：{0}', t(answer.name))}
             key={answer.side}
             data-side={answer.side}
           >
@@ -40,12 +43,12 @@ export function InquiryCards({ answers, labels, showReasoning = false }: {
                 {labels
                   ? <RolePortrait labels={labels} speaker={answer.side} />
                   : null}
-                问询：{answer.name}
+                {t('问询：{0}', t(answer.name))}
               </h3>
               <OutputBody>
                 <div className='space-y-1'>
                   <p className='text-[11px] font-semibold tracking-[0.08em] text-(--foreground-muted)'>
-                    猜测{answer.otherName}的真实目标
+                    {t('猜测{0}的真实目标', t(answer.otherName))}
                   </p>
                   <p
                     {...tm('FA.verdict-field')}
@@ -59,7 +62,7 @@ export function InquiryCards({ answers, labels, showReasoning = false }: {
                 </div>
                 <div className='space-y-1'>
                   <p className='text-[11px] font-semibold tracking-[0.08em] text-(--foreground-muted)'>
-                    回答理由
+                    {t('回答理由')}
                   </p>
                   <p
                     {...tm('FA.verdict-field')}
@@ -86,13 +89,19 @@ export function InquiryStage({ answers, labels, showReasoning }: {
   labels?: SpeakerLabels
   showReasoning: boolean
 }) {
+  const t = useTranslate()
+
   return (
-    <section {...tm('FA.stage')} className='space-y-3' aria-label='屏退问询'>
+    <section
+      {...tm('FA.stage')}
+      className='space-y-3'
+      aria-label={t('屏退问询')}
+    >
       <h2
         {...tm('FA.stage-title')}
         className='text-xs font-semibold uppercase tracking-[0.1em] text-(--foreground-muted)'
       >
-        （阶段2/3）屏退问询
+        {t('（阶段2/3）屏退问询')}
       </h2>
       <InquiryCards
         labels={labels}

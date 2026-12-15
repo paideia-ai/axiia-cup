@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import { OutputBody, OutputBoundary, OutputText } from '../emotion-playback'
 import { ArrowRight } from 'lucide-react'
 import '../verdict-accent.css'
@@ -42,6 +43,8 @@ function JurySpeech({
   showReasoning: boolean
   speechNumber?: number
 }) {
+  const t = useTranslate()
+
   const actor = eventString(event, 'actor') ?? ''
   const speech = eventString(event, 'text') ?? ''
   const reasoning = eventString(event, 'reasoning') ?? ''
@@ -57,14 +60,14 @@ function JurySpeech({
       >
         <p className='portrait-speaker mb-2 flex items-center gap-2 text-xs font-semibold text-(--foreground-subtle)'>
           <RolePortrait labels={labels} speaker={actor} />
-          {speakerName(labels, actor)}
+          {t(speakerName(labels, actor))}
           {speechNumber != null && (
             <span data-speech-number={speechNumber}>#{speechNumber}</span>
           )}
         </p>
         <OutputBody>
           <p className='mt-1 whitespace-pre-wrap text-sm leading-6 text-(--foreground)'>
-            <OutputText text={speech || '暂无公开发言'} />
+            <OutputText text={speech || t('暂无公开发言')} />
           </p>
         </OutputBody>
         {showReasoning ? <ReasoningFold text={reasoning} /> : null}
@@ -159,6 +162,8 @@ function ActionDecision({
   labels: SpeakerLabels
   showReasoning: boolean
 }) {
+  const t = useTranslate()
+
   const player = eventString(event, 'player') ?? ''
   const actionID = eventString(event, 'actionId') ?? '—'
   const window = eventString(event, 'window')
@@ -175,14 +180,14 @@ function ActionDecision({
       className='rounded-lg border border-dashed border-(--border) bg-white/2 px-4 py-3'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-        真人幕后 · 行动选择
+        {t('真人幕后 · 行动选择')}
       </p>
       <p className='mt-1 text-sm text-(--foreground)'>
-        {speakerName(labels, player)}
-        {round == null ? '' : ` · 第 ${round} 轮`} · {windowLabel}
+        {t(speakerName(labels, player))}
+        {t(round == null ? '' : ` · 第 ${round} 轮`)} · {t(windowLabel)}
       </p>
       <p className='mt-1 text-sm font-semibold text-(--foreground-subtle)'>
-        {actionLabel(actionID, labels)}
+        {t(actionLabel(actionID, labels))}
       </p>
       {showReasoning ? <ReasoningFold text={reasoning} /> : null}
     </div>
@@ -196,6 +201,8 @@ function SpeakerDraw({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const round = eventNumber(event, 'round')
   const speakers = eventStringArray(event, 'speakers') ?? []
   return (
@@ -204,7 +211,7 @@ function SpeakerDraw({
       className='rounded-lg border border-dashed border-(--border) bg-white/2 px-4 py-3'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-        {round == null ? '陪审员发言抽签' : `第 ${round} 轮陪审员发言抽签`}
+        {t(round == null ? '陪审员发言抽签' : `第 ${round} 轮陪审员发言抽签`)}
       </p>
       {speakers.length > 0
         ? (
@@ -215,7 +222,7 @@ function SpeakerDraw({
                   ? <span className='text-(--foreground-muted)'>→</span>
                   : null}
                 <span className='rounded-md bg-white/6 px-2.5 py-1'>
-                  {index + 1}. {speakerName(labels, speaker)}
+                  {index + 1}. {t(speakerName(labels, speaker))}
                 </span>
               </span>
             ))}
@@ -223,7 +230,7 @@ function SpeakerDraw({
         )
         : (
           <p className='mt-1 text-sm text-(--foreground-muted)'>
-            暂无抽签结果
+            {t('暂无抽签结果')}
           </p>
         )}
     </div>
@@ -237,6 +244,8 @@ function SecretPollOpened({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const mover = eventString(event, 'mover') ?? ''
   const round = eventNumber(event, 'round')
   return (
@@ -245,14 +254,14 @@ function SecretPollOpened({
       className='rounded-lg border border-(--border) bg-[rgba(96,165,250,0.06)] px-4 py-3'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--info)'>
-        秘密意向投票
+        {t('秘密意向投票')}
       </p>
       <p className='mt-1 text-sm text-(--foreground)'>
-        {speakerName(labels, mover)}
-        {round == null ? '发起投票' : `在第 ${round} 轮发起投票`}
+        {t(speakerName(labels, mover))}
+        {t(round == null ? '发起投票' : `在第 ${round} 轮发起投票`)}
       </p>
       <p className='mt-1 text-xs text-(--foreground-muted)'>
-        投票发生向全场公开；个人票型对其他场内 Agent 保密。
+        {t('投票发生向全场公开；个人票型对其他场内 Agent 保密。')}
       </p>
     </div>
   )
@@ -269,6 +278,8 @@ function SecretPollResult({
   labels: SpeakerLabels
   showReasoning: boolean
 }) {
+  const t = useTranslate()
+
   const ballots = ballotsOf(event, 'ballots')
   const guilty = eventNumber(event, 'guiltyVotes')
   const notGuilty = eventNumber(event, 'notGuiltyVotes')
@@ -279,14 +290,14 @@ function SecretPollResult({
       className='rounded-xl border border-(--border) bg-[rgba(96,165,250,0.06)] px-4 py-4'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--info)'>
-        真人幕后 · 秘密意向投票结果
+        {t('真人幕后 · 秘密意向投票结果')}
       </p>
       <div className='mt-1 flex flex-wrap items-baseline justify-between gap-2'>
         <p className='text-lg font-black text-(--foreground)'>
-          有罪 {guilty ?? '—'} · 无罪 {notGuilty ?? '—'}
+          {t('有罪 {0} · 无罪 {1}', guilty ?? '—', notGuilty ?? '—')}
         </p>
         <p className='text-xs text-(--foreground-muted)'>
-          {round == null ? '' : `第 ${round} 轮 · `}不约束最终判决
+          {t('{0}不约束最终判决', t(round == null ? '' : `第 ${round} 轮 · `))}
         </p>
       </div>
       <BallotDetails secret>
@@ -314,6 +325,8 @@ function PrivateChat({
   labels: SpeakerLabels
   showReasoning: boolean
 }) {
+  const t = useTranslate()
+
   const mover = eventString(event, 'mover') ?? ''
   const target = eventString(event, 'target') ?? ''
   const round = eventNumber(event, 'round')
@@ -324,14 +337,18 @@ function PrivateChat({
       className='rounded-xl border border-[rgba(168,85,247,0.32)] bg-[rgba(168,85,247,0.05)] px-4 py-4'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--info)'>
-        真人幕后 · 一对一私聊
+        {t('真人幕后 · 一对一私聊')}
       </p>
       <p className='mt-1 text-sm text-(--foreground)'>
-        {speakerName(labels, mover)} 与 {speakerName(labels, target)}
-        {round == null ? '' : ` · 第 ${round} 轮`}
+        {t(
+          '{0} 与 {1}{2}',
+          t(speakerName(labels, mover)),
+          t(speakerName(labels, target)),
+          t(round == null ? '' : ` · 第 ${round} 轮`),
+        )}
       </p>
       <p className='mt-1 text-xs text-(--foreground-muted)'>
-        场内其他 Agent 不知道这次私聊发生，也不知道对象或内容。
+        {t('场内其他 Agent 不知道这次私聊发生，也不知道对象或内容。')}
       </p>
       {messages.length > 0
         ? (
@@ -363,13 +380,15 @@ function PrivateChat({
                           speaker={message.speaker}
                         />
                         <span>
-                          {speakerName(labels, message.speaker)}
-                          {message.exchange == null
-                            ? ''
-                            : ` · 第 ${message.exchange} 轮私聊`}
+                          {t(speakerName(labels, message.speaker))}
+                          {t(
+                            message.exchange == null
+                              ? ''
+                              : ` · 第 ${message.exchange} 轮私聊`,
+                          )}
                         </span>
                         <span data-private-speech-number={index + 1}>
-                          私聊 #{index + 1}
+                          {t('私聊 #{0}', index + 1)}
                         </span>
                       </p>
                       <OutputBody>
@@ -389,7 +408,7 @@ function PrivateChat({
         )
         : (
           <p className='mt-3 text-sm text-(--foreground-muted)'>
-            暂无私聊记录
+            {t('暂无私聊记录')}
           </p>
         )}
     </div>
@@ -403,6 +422,8 @@ function EvidenceReview({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const mover = eventString(event, 'mover') ?? ''
   const evidence = eventString(event, 'evidenceId') ?? '—'
   const title = eventString(event, 'title') ?? ''
@@ -414,23 +435,26 @@ function EvidenceReview({
       className='rounded-lg border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.05)] px-4 py-3'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--warning)'>
-        公开证据复核 · {evidence}
+        {t('公开证据复核 · {0}', t(evidence))}
       </p>
       {title
         ? (
           <p className='mt-1 text-sm font-semibold text-(--foreground)'>
-            {title}
+            {t(title)}
           </p>
         )
         : null}
       <p className='mt-1 text-xs text-(--foreground-muted)'>
-        由 {speakerName(labels, mover)} 请求
-        {round == null ? '' : ` · 第 ${round} 轮`} · 固定证据卡，不是新发现
+        {t(
+          '由 {0} 请求{1} · 固定证据卡，不是新发现',
+          t(speakerName(labels, mover)),
+          t(round == null ? '' : ` · 第 ${round} 轮`),
+        )}
       </p>
       {text
         ? (
           <p className='mt-2 whitespace-pre-wrap text-sm leading-6 text-(--foreground-subtle)'>
-            {text}
+            {t(text)}
           </p>
         )
         : null}
@@ -445,6 +469,8 @@ function MotionOpened({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const mover = eventString(event, 'mover') ?? ''
   const threshold = eventNumber(event, 'threshold')
   const round = eventNumber(event, 'round')
@@ -454,14 +480,17 @@ function MotionOpened({
       className='rounded-lg border border-(--border) bg-white/2 px-4 py-3'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-        提前终局动议
+        {t('提前终局动议')}
       </p>
       <p className='mt-1 text-sm text-(--foreground)'>
-        {speakerName(labels, mover)} 请求立即进入最终判决
+        {t('{0} 请求立即进入最终判决', t(speakerName(labels, mover)))}
       </p>
       <p className='mt-1 text-xs text-(--foreground-muted)'>
-        {round == null ? '' : `第 ${round} 轮 · `}十一人记名程序票 ·{' '}
-        {threshold ?? 6}/11 通过
+        {t(
+          '{0}十一人记名程序票 · {1}/11 通过',
+          t(round == null ? '' : `第 ${round} 轮 · `),
+          threshold ?? 6,
+        )}
       </p>
     </div>
   )
@@ -476,13 +505,15 @@ function MotionVotes({
   labels: SpeakerLabels
   showReasoning: boolean
 }) {
+  const t = useTranslate()
+
   return (
     <div
       {...tm('FA.jury-motion-votes')}
       className='rounded-lg border border-(--border-soft) bg-white/2 px-4 py-3'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-        提前终局 · 十一人记名程序票
+        {t('提前终局 · 十一人记名程序票')}
       </p>
       <BallotGrid
         ballots={ballotsOf(event, 'votes')}
@@ -495,6 +526,8 @@ function MotionVotes({
 }
 
 function MotionResult({ event }: { event: ScriptEvent }) {
+  const t = useTranslate()
+
   const passed = eventBoolean(event, 'passed') === true
   const endNow = eventNumber(event, 'endNowVotes')
   const threshold = eventNumber(event, 'threshold')
@@ -508,10 +541,13 @@ function MotionResult({ event }: { event: ScriptEvent }) {
       }`}
     >
       <p className='text-sm font-semibold text-(--foreground)'>
-        动议{passed ? '通过，立即进入最终判决' : '未通过，审议继续'}
+        {t(
+          '动议{0}',
+          t(passed ? '通过，立即进入最终判决' : '未通过，审议继续'),
+        )}
       </p>
       <p className='mt-1 text-xs text-(--foreground-muted)'>
-        END_NOW {endNow ?? '—'} 票 · 门槛 {threshold ?? 6}/11
+        {t('END_NOW {0} 票 · 门槛 {1}/11', endNow ?? '—', threshold ?? 6)}
       </p>
     </div>
   )
@@ -521,17 +557,20 @@ function BallotDetails({ children, secret = false }: {
   children: ReactNode
   secret?: boolean
 }) {
+  const t = useTranslate()
+
   return (
     <details className='group -mb-2 mt-3 border-t border-(--border-soft) open:mb-0'>
       <summary className='min-h-9 cursor-pointer rounded-sm py-2.5 text-xs font-semibold text-(--foreground-subtle) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--info)'>
-        <span className='group-open:hidden'>展开详细票型</span>
-        <span className='hidden group-open:inline'>收起详细票型</span>
-        {secret ? ' · 仅观众可见' : ''}
+        <span className='group-open:hidden'>{t('展开详细票型')}</span>
+        <span className='hidden group-open:inline'>{t('收起详细票型')}</span>
+        {t(secret ? ' · 仅观众可见' : '')}
       </summary>
       {secret && (
         <p className='mt-2 text-xs text-(--foreground-subtle)'>
-          个人票型对其他场内 Agent
-          保密；箭头左侧为上次秘密意向投票，右侧徽标为当前票型。
+          {t(
+            '个人票型对其他场内 Agent 保密；箭头左侧为上次秘密意向投票，右侧徽标为当前票型。',
+          )}
         </p>
       )}
       {children}
@@ -554,9 +593,13 @@ function BallotGrid({
   showReasoning: boolean
   showPortraits?: boolean
 }) {
+  const t = useTranslate()
+
   if (ballots.length === 0) {
     return (
-      <p className='mt-2 text-sm text-(--foreground-muted)'>暂无票型详情</p>
+      <p className='mt-2 text-sm text-(--foreground-muted)'>
+        {t('暂无票型详情')}
+      </p>
     )
   }
   return (
@@ -602,19 +645,20 @@ function BallotGrid({
                       size='sm'
                     />
                   )}
-                  {speakerName(labels, ballot.juror)}
+                  {t(speakerName(labels, ballot.juror))}
                 </p>
                 <div className='flex shrink-0 items-center gap-1.5'>
                   {changed && (
                     <>
                       <Badge
-                        aria-label={`上次票型：${
-                          previous === 'GUILTY' ? '有罪' : '无罪'
-                        }`}
+                        aria-label={t(
+                          '上次票型：{0}',
+                          t(previous === 'GUILTY' ? '有罪' : '无罪'),
+                        )}
                         tone={previous === 'GUILTY' ? 'accent' : 'info'}
                         className='bg-transparent px-2 py-0.5 font-normal ring-1 ring-inset ring-(--border)'
                       >
-                        {previous === 'GUILTY' ? '有罪' : '无罪'}
+                        {t(previous === 'GUILTY' ? '有罪' : '无罪')}
                       </Badge>
                       <ArrowRight
                         aria-hidden='true'
@@ -625,9 +669,9 @@ function BallotGrid({
                     </>
                   )}
                   <Badge
-                    aria-label={kind === 'verdict'
-                      ? `当前票型：${voteLabel}`
-                      : undefined}
+                    aria-label={t(
+                      kind === 'verdict' ? `当前票型：${voteLabel}` : undefined,
+                    )}
                     tone={guilty || endNow ? 'accent' : 'info'}
                     className={`px-2 py-0.5 ${
                       kind === 'procedure' ? 'text-[10px]' : ''
@@ -640,7 +684,7 @@ function BallotGrid({
               {ballot.keyEvidence.length > 0
                 ? (
                   <p className='mt-1 font-mono text-[10px] text-(--foreground-muted)'>
-                    {ballot.keyEvidence.join(' + ')}
+                    {t(ballot.keyEvidence.join(' + '))}
                   </p>
                 )
                 : null}
@@ -671,6 +715,8 @@ function FinalVoteReveal({
   labels: SpeakerLabels
   showReasoning: boolean
 }) {
+  const t = useTranslate()
+
   const guilty = eventNumber(event, 'guiltyVotes')
   const notGuilty = eventNumber(event, 'notGuiltyVotes')
   const threshold = eventNumber(event, 'threshold')
@@ -688,14 +734,14 @@ function FinalVoteReveal({
       <div className='flex flex-wrap items-end justify-between gap-2'>
         <div>
           <p className='text-base font-semibold tracking-[0.1em] text-(--accent)'>
-            十一人最终判决
+            {t('十一人最终判决')}
           </p>
           <p className='mt-1 text-lg font-black text-(--foreground)'>
-            有罪 {guilty ?? '—'} · 无罪 {notGuilty ?? '—'}
+            {t('有罪 {0} · 无罪 {1}', guilty ?? '—', notGuilty ?? '—')}
           </p>
         </div>
         <p className='text-xs text-(--foreground-muted)'>
-          {threshold ?? 6} 票形成裁决 · {endLabel}
+          {t('{0} 票形成裁决 · {1}', threshold ?? 6, t(endLabel))}
         </p>
       </div>
       <BallotDetails>
@@ -718,6 +764,8 @@ function MatchResult({
   event: ScriptEvent
   labels: SpeakerLabels
 }) {
+  const t = useTranslate()
+
   const winner = eventString(event, 'winner') ?? ''
   const guilty = eventNumber(event, 'guiltyVotes')
   const notGuilty = eventNumber(event, 'notGuiltyVotes')
@@ -727,13 +775,13 @@ function MatchResult({
       className='rounded-xl border border-(--border) bg-white/2 px-4 py-4 text-center'
     >
       <p className='text-[11px] font-semibold tracking-[0.1em] text-(--foreground-muted)'>
-        对局结果
+        {t('对局结果')}
       </p>
       <p className='mt-1 text-lg font-black text-(--foreground)'>
-        {winner ? `${speakerName(labels, winner)}获胜` : '胜方待定'}
+        {t(winner ? `${speakerName(labels, winner)}获胜` : '胜方待定')}
       </p>
       <p className='mt-1 text-sm text-(--foreground-subtle)'>
-        有罪 {guilty ?? '—'} : {notGuilty ?? '—'} 无罪
+        {t('有罪 {0} : {1} 无罪', guilty ?? '—', notGuilty ?? '—')}
       </p>
     </div>
   )

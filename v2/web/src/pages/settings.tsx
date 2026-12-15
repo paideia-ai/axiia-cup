@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/language'
 import { Archive, Award, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -15,6 +16,8 @@ import { messageOf } from '../lib/use-async'
 import { tm } from '../testmode/mark'
 
 export function SettingsPage() {
+  const t = useTranslate()
+
   const { account, elevated, elevate, updateProfile } = useAuth()
 
   // ── 个人资料：昵称就地编辑 ────────────────────────────────────────────────
@@ -116,19 +119,21 @@ export function SettingsPage() {
         className='text-2xl font-black tracking-tight text-(--foreground)'
         {...tm('K.page-title')}
       >
-        账户
+        {t('账户')}
       </h1>
 
       <Card {...tm('K.profile-card')}>
         <CardContent className='space-y-3 pt-5 text-sm'>
           <h2 className='text-sm font-semibold text-(--foreground)'>
-            个人资料
+            {t('个人资料')}
           </h2>
           <div
             className='flex items-center justify-between gap-3'
             {...tm('K.nickname-row')}
           >
-            <span className='shrink-0 text-(--foreground-muted)'>昵称</span>
+            <span className='shrink-0 text-(--foreground-muted)'>
+              {t('昵称')}
+            </span>
             {editingName
               ? (
                 <form
@@ -137,7 +142,7 @@ export function SettingsPage() {
                   {...tm('K.nickname-form')}
                 >
                   <Input
-                    aria-label='昵称'
+                    aria-label={t('昵称')}
                     className='h-8 max-w-48'
                     maxLength={50}
                     onChange={(e) => setNameDraft(e.target.value)}
@@ -152,7 +157,7 @@ export function SettingsPage() {
                     type='submit'
                     {...tm('K.nickname-save-button')}
                   >
-                    {nameBusy ? '保存中…' : '保存'}
+                    {t(nameBusy ? '保存中…' : '保存')}
                   </Button>
                   <Button
                     onClick={cancelEditName}
@@ -161,7 +166,7 @@ export function SettingsPage() {
                     variant='ghost'
                     {...tm('K.nickname-cancel-button')}
                   >
-                    取消
+                    {t('取消')}
                   </Button>
                 </form>
               )
@@ -179,7 +184,7 @@ export function SettingsPage() {
                         className='text-xs text-(--success)'
                         {...tm('K.nickname-saved-notice')}
                       >
-                        已保存
+                        {t('已保存')}
                       </span>
                     )
                     : null}
@@ -190,7 +195,7 @@ export function SettingsPage() {
                     variant='ghost'
                     {...tm('K.nickname-edit-button')}
                   >
-                    编辑
+                    {t('编辑')}
                   </Button>
                 </span>
               )}
@@ -201,28 +206,33 @@ export function SettingsPage() {
                 className='text-right text-sm text-(--accent)'
                 {...tm('K.nickname-error')}
               >
-                {nameError}
+                {t(nameError)}
               </p>
             )
             : null}
           <div className='flex justify-between' {...tm('K.email-row')}>
-            <span className='text-(--foreground-muted)'>邮箱</span>
+            <span className='text-(--foreground-muted)'>{t('邮箱')}</span>
             <span className='ph-no-capture text-(--foreground)'>
               {account.email ?? '—'}
             </span>
           </div>
           <div className='flex justify-between' {...tm('K.phone-row')}>
-            <span className='text-(--foreground-muted)'>手机号</span>
+            <span className='text-(--foreground-muted)'>{t('手机号')}</span>
             <span className='ph-no-capture text-(--foreground)'>
               {account.phone ?? '—'}
             </span>
           </div>
           <div className='flex justify-between' {...tm('K.role-row')}>
-            <span className='text-(--foreground-muted)'>角色</span>
+            <span className='text-(--foreground-muted)'>{t('角色')}</span>
             <span>
               {account.isAdmin
-                ? <Badge tone='warning' {...tm('K.role-badge')}>管理员</Badge>
-                : <Badge tone='info' {...tm('K.role-badge')}>选手</Badge>}
+                ? (
+                  <Badge tone='warning' {...tm('K.role-badge')}>
+                    {t('管理员')}
+                  </Badge>
+                )
+                : <Badge tone='info' {...tm('K.role-badge')}>{t('选手')}
+                </Badge>}
             </span>
           </div>
         </CardContent>
@@ -238,9 +248,9 @@ export function SettingsPage() {
             className='h-5 w-5 shrink-0 text-(--foreground-muted)'
           />
           <div className='flex-1'>
-            <h2 className='text-sm font-semibold'>已归档的智能体</h2>
+            <h2 className='text-sm font-semibold'>{t('已归档的智能体')}</h2>
             <p className='mt-1 text-sm text-(--foreground-subtle)'>
-              查看和恢复已隐藏的智能体
+              {t('查看和恢复已隐藏的智能体')}
             </p>
           </div>
           <ChevronRight
@@ -260,9 +270,9 @@ export function SettingsPage() {
             className='h-5 w-5 shrink-0 text-(--foreground-muted)'
           />
           <div className='flex-1'>
-            <h2 className='text-sm font-semibold'>成就中心</h2>
+            <h2 className='text-sm font-semibold'>{t('成就中心')}</h2>
             <p className='mt-1 text-sm text-(--foreground-subtle)'>
-              收藏每一次值得记住的突破
+              {t('收藏每一次值得记住的突破')}
             </p>
           </div>
           <ChevronRight
@@ -283,7 +293,7 @@ export function SettingsPage() {
       <Card {...tm('K.password-card')}>
         <CardContent className='space-y-3 pt-5'>
           <h2 className='text-sm font-semibold text-(--foreground)'>
-            修改密码
+            {t('修改密码')}
           </h2>
           <form
             className='space-y-4'
@@ -291,7 +301,7 @@ export function SettingsPage() {
             {...tm('K.password-form')}
           >
             <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-              <span>当前密码</span>
+              <span>{t('当前密码')}</span>
               <Input
                 autoComplete='current-password'
                 name='current-password'
@@ -302,7 +312,7 @@ export function SettingsPage() {
               />
             </label>
             <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-              <span>新密码</span>
+              <span>{t('新密码')}</span>
               <Input
                 autoComplete='new-password'
                 name='new-password'
@@ -313,7 +323,7 @@ export function SettingsPage() {
               />
             </label>
             <label className='block space-y-1.5 text-sm text-(--foreground-subtle)'>
-              <span>确认新密码</span>
+              <span>{t('确认新密码')}</span>
               <Input
                 autoComplete='new-password'
                 name='confirm-password'
@@ -329,7 +339,7 @@ export function SettingsPage() {
                   className='text-sm text-(--accent)'
                   {...tm('K.password-error')}
                 >
-                  {passwordError}
+                  {t(passwordError)}
                 </p>
               )
               : null}
@@ -339,7 +349,7 @@ export function SettingsPage() {
                   className='text-sm text-(--success)'
                   {...tm('K.password-done-notice')}
                 >
-                  密码已修改，其他设备已退出登录
+                  {t('密码已修改，其他设备已退出登录')}
                 </p>
               )
               : null}
@@ -351,7 +361,7 @@ export function SettingsPage() {
               type='submit'
               {...tm('K.password-submit-button')}
             >
-              {passwordBusy ? '提交中…' : '修改密码'}
+              {t(passwordBusy ? '提交中…' : '修改密码')}
             </Button>
           </form>
         </CardContent>
@@ -363,29 +373,30 @@ export function SettingsPage() {
             <CardContent className='space-y-3 pt-5'>
               <div className='flex items-center justify-between'>
                 <h2 className='text-sm font-semibold text-(--foreground)'>
-                  管理员提权
+                  {t('管理员提权')}
                 </h2>
                 {elevated
                   ? (
                     <Badge tone='success' {...tm('K.elevate-status-badge')}>
-                      已提权
+                      {t('已提权')}
                     </Badge>
                   )
                   : (
                     <Badge tone='accent' {...tm('K.elevate-status-badge')}>
-                      未提权
+                      {t('未提权')}
                     </Badge>
                   )}
               </div>
               {elevated
                 ? (
                   <p className='text-sm text-(--foreground-subtle)'>
-                    当前会话已提权。<Link
+                    {t('当前会话已提权。')}
+                    <Link
                       to='/admin'
                       className='text-(--accent)'
                       {...tm('K.admin-link')}
                     >
-                      进入管理面板
+                      {t('进入管理面板')}
                     </Link>
                   </p>
                 )
@@ -396,7 +407,7 @@ export function SettingsPage() {
                     {...tm('K.elevate-form')}
                   >
                     <label className='flex-1 space-y-1.5 text-sm text-(--foreground-subtle)'>
-                      <span>TOTP 验证码 / 恢复码</span>
+                      <span>{t('TOTP 验证码 / 恢复码')}</span>
                       <Input
                         value={code}
                         onChange={(e) => setCode(e.target.value)}
@@ -410,7 +421,7 @@ export function SettingsPage() {
                       disabled={elevateBusy || !code.trim()}
                       {...tm('K.elevate-button')}
                     >
-                      {elevateBusy ? '验证中…' : '提权'}
+                      {t(elevateBusy ? '验证中…' : '提权')}
                     </Button>
                   </form>
                 )}
@@ -420,7 +431,7 @@ export function SettingsPage() {
                     className='text-sm text-(--accent)'
                     {...tm('K.elevate-error')}
                   >
-                    {elevateError}
+                    {t(elevateError)}
                   </p>
                 )
                 : null}

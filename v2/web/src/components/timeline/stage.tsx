@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/language'
 import type { ReactNode } from 'react'
 
 import type { ScriptEvent } from '../../lib/event'
@@ -41,6 +42,8 @@ export function TranscriptStage({
   // 渲染在该行之后。
   verdictsBySeq?: Record<number, ReactNode[]>
 }) {
+  const t = useTranslate()
+
   const casesOnly = scenarioID === 'trolley-problem'
   const numberedStage = /^第[一二三]阶段·/.test(group.title) &&
     (scenarioID === 'shangyang-court' || scenarioID === 'honnoji-decision')
@@ -70,9 +73,11 @@ export function TranscriptStage({
         ? 'py-1 text-sm font-semibold text-(--foreground)'
         : 'py-1 text-center text-xs font-semibold text-(--foreground-subtle)'}
     >
-      {scenarioID === 'fengyiting-real'
-        ? marker.title.replace(/^第一阶段/, '第一场')
-        : stageTitle(marker.title)}
+      {t(
+        scenarioID === 'fengyiting-real'
+          ? marker.title.replace(/^第一阶段/, '第一场')
+          : stageTitle(marker.title),
+      )}
     </PhaseHeading>
   )
   const phaseRows = (seq: number) =>
@@ -88,10 +93,12 @@ export function TranscriptStage({
               {...tm('FA.stage-title')}
               className='text-xs font-semibold uppercase tracking-[0.1em] text-(--foreground-muted)'
             >
-              {stageTitle(group.title)}
-              {!numberedStage && total > 1
-                ? `（阶段${index + 1}/${total}）`
-                : ''}
+              {t(stageTitle(group.title))}
+              {t(
+                !numberedStage && total > 1
+                  ? `（阶段${index + 1}/${total}）`
+                  : '',
+              )}
             </StageHeading>
           </div>
         )
@@ -110,7 +117,7 @@ export function TranscriptStage({
                 {...tm('FA.channel-label')}
                 className='text-xs font-medium text-(--foreground-subtle)'
               >
-                {channel.label}
+                {t(channel.label)}
               </p>
             )
             : null}
