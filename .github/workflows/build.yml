@@ -245,3 +245,79 @@ jobs:
           AXIIA_BASE_URL: ${{ vars.AXIIA_BASE_URL }}
           AXIIA_TOKEN: ${{ steps.token.outputs.token }}
         run: deno task push
+
+  deploy_cup_axiia_ai:
+    name: Auto Deploy cup.axiia.ai
+    runs-on: ubuntu-latest
+    needs: classify
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.classify.outputs.v2_web_changed == 'true'
+    concurrency:
+      group: cup-axiia-ai-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: v2/web
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: "2.9.1"
+
+      - name: Install dependencies
+        run: deno install --frozen
+
+      - name: Build v2 web
+        env:
+          VITE_COMMIT_SHA: ${{ github.sha }}
+          VITE_TM_BOARD_URL: ${{ secrets.TM_BOARD_URL }}
+          VITE_TM_BOARD_ANON_KEY: ${{ secrets.TM_BOARD_ANON_KEY }}
+        run: deno task build
+
+      - name: Upload static bundle to cup.axiia.ai
+        shell: bash
+        env:
+          CUP_FRONT_SSH_KEY: ${{ secrets.CUP_FRONT_SSH_KEY }}
+          CUP_FRONT_HOST: 138.128.193.49
+          CUP_FRONT_HOST_KEY: "138.128.193.49 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIwieU0JhUCWsbJjUas8kllfDfemaPOoC6NiLhjFr//T"
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$CUP_FRONT_SSH_KEY" > "$ssh_dir/id_ed25519"
+          chmod 600 "$ssh_dir/id_ed25519"
+          printf '%s\n' "$CUP_FRONT_HOST_KEY" > "$ssh_dir/known_hosts"
+
+          tar -C build/client -czf - . | ssh \
+            -i "$ssh_dir/id_ed25519" \
+            -o IdentitiesOnly=yes \
+            -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
+            "cup-deploy@${CUP_FRONT_HOST}" "
+              set -euo pipefail
+              release=/var/www/cup.axiia.ai/releases/${RELEASE_SHA}
+              tmp=\"\${release}.tmp.\$\$\"
+              rm -rf \"\$tmp\" \"\$release\"
+              mkdir -p \"\$tmp\"
+              tar -xzf - -C \"\$tmp\"
+              chmod -R a+rX \"\$tmp\"
+              mv \"\$tmp\" \"\$release\"
+              ln -sfn \"releases/${RELEASE_SHA}\" /var/www/cup.axiia.ai/current.next
+              mv -Tf /var/www/cup.axiia.ai/current.next /var/www/cup.axiia.ai/current
+              cd /var/www/cup.axiia.ai/releases
+              ls -1t | tail -n +4 | xargs -r rm -rf --
+            "
+
+      - name: Verify live index.html
+        shell: bash
+        run: |
+          set -euo pipefail
+          diff -u build/client/index.html <(curl -fsS --retry 3 --retry-delay 2 https://cup.axiia.ai/)
+          echo "✅ Deployed cup.axiia.ai for commit ${{ github.sha }}"
